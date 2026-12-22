@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理员控制台 · 博乐市场中枢</title>
+<style data-hub-page-style>
+/* 管理页：沿用主页「前台晨光」（暖白纸面、深色描边、品类色），但这是干活的页面，所以更安静：
+   描边变细、投影变浅、颜色只用在按钮和状态上。 */
+:root{
+ --paper:#fbf8f2; --wall:#f3eee4; --card:#fff; --ink:#1f2430; --muted:#5f6573; --line:#e6dfd2; --line-strong:#cfc6b5;
+ --go:#0d7d64; --go-ink:#0a5e4b; --go-soft:#e3f4ef;
+ --warn:#8a5200; --warn-soft:#fdf0d9;
+ --stop:#ad2a1e; --stop-soft:#fbe6e3;
+ --focus:#2f7be0;
+ --r:12px;
+}
+*{box-sizing:border-box}
+html{scrollbar-color:var(--line-strong) var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-wrap:anywhere}
+::selection{background:#ffd9a8;color:var(--ink)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+a{color:inherit;text-underline-offset:3px}
+.num{font-variant-numeric:tabular-nums}
+
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.logo b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#e5483a;color:#fff;font-size:15px;transform:rotate(-6deg)}
+.logo span{color:var(--muted);font-weight:600}
+.top nav{display:flex;gap:18px;font-size:14px;color:var(--muted)}
+
+.sample{margin:8px 0 22px;padding:10px 14px;border:1px dashed var(--line-strong);border-radius:10px;background:var(--wall);font-size:13px;color:var(--muted)}
+
+h1{font-size:28px;line-height:1.25;margin:18px 0 4px;font-weight:800}
+.lede{margin:0 0 28px;color:var(--muted)}
+
+section{margin-top:36px}
+h2{display:flex;align-items:baseline;gap:10px;font-size:19px;margin:0 0 12px}
+h2 .count{font-size:14px;font-weight:700;color:var(--muted)}
+.hint{margin:-6px 0 14px;font-size:13px;color:var(--muted)}
+
+.panel{background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r);box-shadow:0 2px 0 var(--ink),0 6px 18px rgba(31,36,48,.06);overflow:hidden}
+
+/* 一行一个应用 */
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row h3{margin:0;font-size:16px;line-height:1.35}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:3px;font-size:13px;color:var(--muted)}
+.desc{margin:6px 0 0;font-size:14px;max-width:62ch}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:9px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:700 14px/1 inherit;cursor:pointer;text-decoration:none;transition:background .15s,transform .15s,box-shadow .15s;white-space:nowrap}
+.btn:hover{background:var(--wall)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:16px;height:16px;flex:none}
+.btn.go{background:var(--go);border-color:var(--go-ink);color:#fff;box-shadow:0 2px 0 var(--go-ink)}
+.btn.go:hover{background:#0a6e58}
+.btn.quiet{border-color:var(--line-strong);color:var(--muted)}
+.btn.quiet:hover{color:var(--ink);border-color:var(--ink)}
+.btn.stop{border-color:var(--stop);color:var(--stop)}
+.btn.stop:hover{background:var(--stop-soft)}
+.btn.stop.sure{background:var(--stop);color:#fff}
+.btn[disabled]{opacity:.55;cursor:wait}
+
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag.ok{background:var(--go-soft);color:var(--go-ink)}
+.tag.bad{background:var(--stop-soft);color:var(--stop)}
+.tag.idle{background:var(--warn-soft);color:var(--warn)}
+
+/* 退回：在这一行里直接写原因，不弹窗 */
+.reason{grid-column:1/-1;display:none;gap:8px;align-items:center;flex-wrap:wrap}
+.row.asking .reason{display:flex}
+.reason input{flex:1 1 260px;height:36px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:9px;font:inherit;background:var(--paper);color:var(--ink)}
+.reason input:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(47,123,224,.25)}
+.reason input::placeholder{color:#686d79}
+
+.empty{padding:26px 18px;color:var(--muted);font-size:14px}
+.empty strong{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+
+.group{padding:9px 18px;background:var(--wall);font-size:13px;font-weight:700;color:var(--muted);border-top:1px solid var(--line)}
+.group:first-child{border-top:0}
+
+/* 服务器用量 */
+.usage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.meter{padding:16px 18px;border-left:1px solid var(--line)}
+.meter:first-child{border-left:0}
+.meter .label{font-size:13px;color:var(--muted);font-weight:700}
+.meter .val{font-size:20px;font-weight:800;margin:2px 0 8px}
+.meter .val small{font-size:13px;font-weight:600;color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--wall);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--go)}
+.meter.high .bar i{background:var(--stop)}
+.meter.high .val{color:var(--stop)}
+.meter .note{margin-top:6px;font-size:12px;color:var(--muted)}
+
+/* 开发者、管理员 */
+.person{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
+.person:first-child{border-top:0}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:700;user-select:none}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.track{width:44px;height:26px;border-radius:99px;background:var(--line-strong);position:relative;transition:background .2s}
+.track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.switch input:checked + .track{background:var(--go)}
+.switch input:checked + .track::after{transform:translateX(18px)}
+.switch input:focus-visible + .track{outline:3px solid var(--focus);outline-offset:2px}
+.switch .state{min-width:4.5em;color:var(--muted)}
+.switch input:checked ~ .state{color:var(--go-ink)}
+
+.addp{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.addp input{flex:1 1 180px;height:36px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:9px;font:inherit;background:var(--card);color:var(--ink)}
+.addp input:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(47,123,224,.25)}
+.addp input::placeholder{color:#686d79}
+#share-add .share-confirm{display:flex;align-items:center;gap:6px;flex:1 0 100%;font-size:14px}
+#share-add .share-confirm input{flex:none;width:16px;height:16px;margin:0;padding:0}
+.addp select{flex:1 1 260px;min-width:0;max-width:100%;height:36px;padding:0 10px;border:1.5px solid var(--line-strong);border-radius:9px;font:inherit;background:var(--card);color:var(--ink)}
+.addp select:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(47,123,224,.25)}
+.perm-t tr.deptrow td{background:#fbfaf6}
+.perm-t tr.deptrow .link{display:inline-block;margin-top:2px;font-size:13px}
+.perm-t tr.whorow td{white-space:normal;background:#fbfaf6;padding-top:0}
+.perm-t .members{max-width:760px}
+.link{border:0;background:none;padding:0;font:inherit;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.link:hover{color:var(--ink)}
+.keybox{margin-top:10px;padding:12px 14px;border:1.5px dashed var(--ink);border-radius:10px;background:var(--wall);font-size:13px}
+.keybox p{margin:0 0 8px}
+.keybox code{font:13px/1.4 Consolas,"SFMono-Regular",monospace;word-break:break-all;background:var(--card);padding:4px 6px;border-radius:6px}
+.meta a{color:var(--muted)}
+.switches{display:grid;gap:8px;justify-items:end}
+.switch .state{min-width:5.5em}
+.permwrap{overflow:auto}
+.perm-t{width:100%;border-collapse:collapse;font-size:14px}
+.perm-t th,.perm-t td{padding:10px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+.perm-t thead th{border-top:0;background:var(--wall);font-size:14px}
+.perm-t small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.perm-t tr.def td{background:#fdf9ef}
+.perm-t select{height:34px;padding:0 8px;border:1.5px solid var(--line-strong);border-radius:8px;font:inherit;background:var(--card);color:var(--ink)}
+.perm-t select.lv-view{border-color:var(--warn);color:var(--warn);font-weight:700}
+.perm-t select.lv-none{border-color:var(--stop);color:var(--stop);font-weight:700}
+.perm-t select.lv-edit{border-color:var(--go);color:var(--go-ink);font-weight:700}
+.perm-t .fixed{color:var(--muted);font-size:13px}
+.linkrow{text-decoration:none;color:inherit}
+.perm{grid-column:1/-1;display:grid;gap:8px}
+.perm[hidden]{display:none}
+.perm textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line-strong);border-radius:9px;font:14px/1.6 inherit;background:var(--paper);color:var(--ink);resize:vertical}
+.perm textarea:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(47,123,224,.25)}
+.perm .actions{justify-content:flex-end}
+.linkrow:hover{background:var(--wall)}
+.linkrow .arrow{font-size:18px;color:var(--muted)}
+.members{grid-column:1/-1;margin:2px 0 0;border:1px solid var(--line);border-radius:10px;max-height:420px;overflow:auto}
+.mem{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line);font-size:14px}
+.mem:first-child{border-top:0}
+.mem .nm{flex:1 1 220px;min-width:0}
+.mem small{color:var(--muted);font-size:12px}
+.mem.note{color:var(--muted)}
+.mem .fixed{color:var(--muted);font-size:13px}
+.btn.sm{height:30px;padding:0 10px;font-size:13px}
+details.sub{border-top:1px solid var(--line)}
+details.sub>summary{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;background:var(--wall);font-size:14px;list-style:none}
+details.sub>summary::-webkit-details-marker{display:none}
+details.sub>summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform .15s;flex:none}
+details.sub[open]>summary::before{transform:rotate(45deg)}
+details.sub>summary .nm{flex:1}
+details.sub>summary .cnt{font-size:12px;color:var(--muted)}
+.subbody{padding-left:18px;border-left:2px solid var(--line);margin-left:14px}
+.kind.kicked{color:var(--stop);border-color:var(--stop)}
+.picker{margin-top:12px}
+.pickbox{margin-top:8px}
+.pickhead{padding:12px 14px;border-bottom:1px solid var(--line);background:var(--wall)}
+.pickhead input{width:100%;height:38px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:9px;font:inherit;background:var(--card);color:var(--ink)}
+.pickhead input:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(47,123,224,.25)}
+.pickhead input::placeholder{color:#686d79}
+.tree{max-height:min(460px,60vh);overflow:auto;padding:6px 0}
+.tree .line{display:flex;align-items:center;gap:4px;padding:3px 14px 3px calc(14px + var(--d,0) * 22px);min-height:36px}
+.tree .line:hover{background:var(--wall)}
+.tree .tw{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.tree .tw:hover{background:var(--line);color:var(--ink)}
+.tree span.tw{cursor:default}
+.tree label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer}
+.tree input{width:18px;height:18px;accent-color:var(--go);flex:none}
+.tree input:disabled + .nm{color:var(--muted)}
+.tree .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree .cnt,.tree .sub{font-size:12px;color:var(--muted);white-space:nowrap}
+.tree .person-line .nm{font-weight:400}
+.tree .dept-line .nm{font-weight:700}
+.tree .note{padding:14px;color:var(--muted);font-size:14px}
+.pickfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line);background:var(--wall);font-size:13px;color:var(--muted)}
+.pickfoot .grow{flex:1}
+.kind{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line-strong);border-radius:6px;padding:1px 6px;margin-right:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(31,36,48,.25);transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.leaving{animation:leave .3s ease forwards}
+@keyframes leave{to{opacity:0;transform:translateX(16px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+@media (max-width:640px){
+ .row,.person{grid-template-columns:minmax(0,1fr)}
+ .actions{justify-content:flex-start}
+ .meter{border-left:0;border-top:1px solid var(--line)}
+ .meter:first-child{border-top:0}
+ .top nav{display:none}
+}
+.metadata-edit{flex-basis:100%;display:flex;gap:12px;flex-wrap:wrap;padding-block:16px}.metadata-edit[hidden]{display:none}.metadata-edit label{display:grid;gap:6px;flex:1;min-width:180px}.metadata-edit input{width:100%;font:inherit;padding:10px;border:1px solid currentColor;border-radius:6px}
+</style>
+{{HUB_ASSETS}}
+</head>
+<body class="hub-portal hub-console hub-admin" data-hub-page="admin">
+{{HUB_HEADER}}
+<svg data-hub-page-sidecar width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+ <symbol id="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+</svg>
+
+{{HUB_CONSOLE}}
+<main class="wrap" id="main" data-csrf="{{CSRF}}">
+ <nav class="hub-module-tabs" id="people-tabs" aria-label="人员与权限" hidden>
+  <a href="#s-login" data-people-key="s-login">谁能登录</a><a href="#s-perm" data-people-key="s-perm">应用权限</a>
+  <a href="#s-people" data-people-key="s-people">开发者</a><a href="#s-admins" data-people-key="s-admins">管理员</a>
+ </nav>
+
+
+ <section data-console-module="s-wait" aria-labelledby="s-wait">
+  <div class="page-head"><h2 id="s-wait">审核上架 <span class="count num" id="wait-count"></span></h2></div>
+  <p class="hint">预览开发者提交的版本，再决定上架、更新或退回。</p>
+  <p class="hub-visually-hidden" id="title" role="status">正在读取…</p>
+  <div id="wait"><div class="empty">正在读取…</div></div>
+ </section>
+
+ <section data-console-module="s-draft" aria-labelledby="s-draft">
+  <div class="page-head"><h2 id="s-draft">内测区 <span class="count num" id="draft-count"></span></h2></div>
+  <p class="hint">这里显示未提交的草稿、已退回的项目和个人版本。个人版本仅作者和管理员可见，不能直接上架。</p>
+  <div id="drafts"></div>
+ </section>
+
+ <section data-console-module="s-live" aria-labelledby="s-live">
+  <div class="page-head"><h2 id="s-live">已上架项目 <span class="count num" id="live-count"></span></h2></div>
+  <p class="hint">下架后保留项目和数据，可随时重新上架。固定入口可编辑信息和权限，不能下架。</p>
+  <div id="live-tabs" aria-label="按项目类型显示"></div>
+  <div id="live"></div>
+ </section>
+
+ <section data-console-module="s-server" aria-labelledby="s-server">
+  <div class="page-head"><h2 id="s-server">服务器</h2></div>
+  <p class="hint">查看资源用量和最近一次备份。使用率达到 85% 时，进度条会标红。</p>
+  <div class="usage" id="usage"></div>
+  <h3 id="s-guard" style="margin:20px 0 4px;font-size:17px">应用门禁</h3>
+  <p class="hint">限制应用访问其他服务。门禁异常时应用仍可运行，管理员会收到钉钉提醒。</p>
+  <div class="panel" id="guard"></div>
+  <h3 id="s-split" style="margin:20px 0 4px;font-size:17px">独立管理网址</h3>
+  <p class="hint">将管理功能与应用分开。开启后，旧管理链接会自动跳转，已发布的应用不受影响。</p>
+  <div class="panel" id="split"></div>
+ </section>
+
+ <section data-console-module="s-share" data-anchor-prefix="shares-requests-" aria-labelledby="s-share">
+  <div class="page-head"><h2 id="s-share">Share 素材库 <span class="count num" id="share-count"></span></h2></div>
+  <div id="share-tabs"></div>
+  <div id="shares-section">
+  <p class="hint">请先让 IT 开通只读权限，再到独立管理网址登记共享地址。应用申请获批后即可读取素材。</p>
+  <div class="panel" id="shares"></div>
+  <form class="addp" id="share-add">
+   <label class="field">共享地址<input name="source" aria-label="共享地址" placeholder="例如 10.0.0.1:/volume/Share" maxlength="512" required></label>
+   <label class="field">素材库编号<input name="share" placeholder="例如 market" aria-label="编号" required maxlength="32" pattern="[a-z][a-z0-9\-]{1,31}" title="小写字母开头，2–32 位，只能用小写字母、数字和 -"></label>
+   <label class="field">显示名称<input name="name" placeholder="例如 市场部素材" aria-label="名称" required maxlength="30"></label>
+   <label class="share-confirm"><input name="it_confirmed" type="checkbox">IT 已给中枢开通这个路径的只读权限</label>
+   <button class="btn" type="submit">登记素材库</button>
+  </form>
+  </div>
+  <div id="share-reqs-section" hidden>
+  <p class="hint">内测和正式版共用授权。「待补后台」的申请，需作者发布 Python 或 Node 后台版本后再审批。</p>
+  <div class="panel" id="share-reqs"></div>
+  </div>
+  <div id="share-access-section" hidden>
+   <p class="hint">点击「开通」可多选素材库，无需作者先申请。内测和正式版共用只读权限，可逐项撤回。</p>
+   <div class="panel" id="share-access"></div>
+  </div>
+ </section>
+
+ <section data-console-module="s-dir" data-anchor-prefix="directory-requests-" aria-labelledby="s-dir">
+  <div class="page-head"><h2 id="s-dir">通讯录名单 <span class="count num" id="dir-count"></span></h2></div>
+  <div id="directory-tabs"></div>
+  <div id="dirlists-section">
+  <p class="hint">名单包含所选部门及下级部门的姓名、邮箱、部门和岗位，每 3 小时更新。应用获批后仅可读取。</p>
+  <div id="dir-refresh" class="hint"></div>
+  <div class="panel" id="dirlists"></div>
+  <form class="addp" id="dirlist-add">
+   <label class="field">名单编号<input name="list" placeholder="例如 bj-overseas" aria-label="编号" required maxlength="32" pattern="[a-z0-9\-]{2,32}" title="2–32 位，只能用小写字母、数字和 -"></label>
+   <label class="field">显示名称<input name="name" placeholder="例如 北京海外市场" aria-label="名称" required maxlength="30"></label>
+   <label class="field">钉钉部门编号<input name="depts" placeholder="多个编号用逗号分隔" aria-label="部门编号" required pattern="\s*\d+(\s*[,，]\s*\d+)*\s*" title="数字，多个用逗号隔开"></label>
+   <button class="btn" type="submit">新增名单</button>
+  </form>
+  </div>
+  <div id="dir-reqs-section" hidden>
+  <p class="hint">内测和正式版共用授权。「待补后台」的申请，需作者发布 Python 或 Node 后台版本后再审批。</p>
+  <div class="panel" id="dir-reqs"></div>
+  </div>
+  <div id="dir-access-section" hidden>
+   <p class="hint">点击「开通」可多选名单，无需作者先申请。内测和正式版共用只读权限，可逐项撤回。</p>
+   <div class="panel" id="dir-access"></div>
+  </div>
+ </section>
+
+ <section data-console-module="s-login" data-console-parent="s-login" aria-labelledby="s-login">
+  <div class="page-head"><h2 id="s-login">谁能登录 <span class="count num" id="login-count"></span></h2></div>
+  <p class="hint">钉钉登录开放给所选部门和人员。部门包含下级小组，人员变动随通讯录同步。管理员和开发者无需加入名单。</p>
+  <p class="hint" id="login-mode" hidden></p>
+  <div class="panel" id="login"></div>
+  <div class="picker">
+   <button class="btn" type="button" id="pick-open" aria-expanded="false" aria-controls="pickbox">选择部门和人员 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+   <div class="panel pickbox" id="pickbox" hidden>
+    <div class="pickhead"><input id="pickq" type="search" placeholder="搜索部门或姓名" aria-label="筛选部门或名字" autocomplete="off"></div>
+    <div class="tree" id="tree"></div>
+    <div class="pickfoot"><span id="picksum" class="num"></span><span class="grow"></span>
+     <button class="btn quiet" type="button" id="pick-cancel">取消</button><button class="btn go" type="button" id="pick-save">保存</button></div>
+   </div>
+  </div>
+ </section>
+
+ <section data-console-module="s-people" data-console-parent="s-login" aria-labelledby="s-people">
+  <div class="page-head"><h2 id="s-people">开发者</h2></div>
+  <p class="hint">开通发布权限后，开发者可从头像菜单进入「我的发布」领取钥匙。超级开发者可自行上下架自己的项目。关闭发布权限不影响已有项目。</p>
+  <div class="panel" id="people"></div>
+  <form class="addp" id="addp">
+   <label class="field">姓名<input name="name" placeholder="例如 小王" aria-label="名字" required maxlength="20"></label>
+   <label class="field">公司邮箱<input name="email" type="email" placeholder="请输入公司邮箱" aria-label="公司邮箱" required></label>
+   <button class="btn" type="submit">添加开发者</button>
+  </form>
+ </section>
+
+ <section data-console-module="s-perm" data-console-parent="s-login" aria-labelledby="s-perm">
+  <div class="page-head"><h2 id="s-perm">应用权限</h2></div>
+  <p class="hint">权限修改即时生效，优先采用个人设置，其次是所在小组、上级部门，最后是「其他所有人」。</p>
+  <details class="access-help"><summary>各级权限有什么区别？</summary>
+   <p>能操作可查看和修改。只读仅可查看，需要应用支持。不能用会隐藏入口并禁止访问。管理员和应用作者始终能操作。</p>
+  </details>
+  <div class="panel permwrap"><div class="perm-t" id="perm"></div></div>
+  <form class="addp" id="addd">
+   <div class="field">部门<div id="dept-select"></div></div>
+   <button class="btn" type="submit">添加部门</button>
+  </form>
+  <form class="addp" id="addu">
+   <label class="field">公司邮箱<input name="email" type="email" placeholder="输入需单独设置权限的邮箱" aria-label="公司邮箱" required></label>
+   <button class="btn" type="submit">添加人员</button>
+  </form>
+ </section>
+
+ <section data-console-module="s-admins" data-console-parent="s-login" aria-labelledby="s-admins">
+  <div class="page-head"><h2 id="s-admins">管理员</h2></div>
+  <p class="hint">普通管理员可管理应用和人员。超级管理员还可查看、导出全员操作记录，查看钉钉通知明细和管理应用通知。只有站负责人能授予或撤销超级管理员权限。</p>
+  <div class="panel" id="admins"></div>
+  <form class="addp" id="adda">
+   <label class="field">新管理员的公司邮箱<input name="email" type="email" placeholder="请输入公司邮箱" aria-label="新管理员的公司邮箱" required></label>
+   <button class="btn" type="submit">添加普通管理员</button>
+  </form>
+ </section>
+
+ <section data-console-module="s-more" aria-labelledby="s-more">
+  <div class="page-head"><h2 id="s-more">其他后台</h2></div>
+  <p class="hint">从这里进入常用管理页面。外部系统将在新窗口打开。</p>
+  <div id="other-service-links">
+   {{HUB_AUDIT_LINKS}}
+   <a class="row linkrow" href="https://auth.spinxbi.com/nav/projects" target="_blank" rel="noopener"><div><h3>Bole Auth</h3><div class="meta"><span>竞品洞察工作台登录及中枢备用登录。</span></div></div><span class="arrow">↗</span></a>
+   <a class="row linkrow" href="{{MAIN_ORIGIN}}/insight/" target="_blank" rel="noopener"><div><h3>竞品洞察工作台</h3><div class="meta"><span>查看个人用量和排队情况。访问权限在「应用权限」设置。</span></div></div><span class="arrow">↗</span></a>
+   <a class="row linkrow" href="https://192.168.0.76:8443/admin" target="_blank" rel="noopener"><div><h3>SimPlay 后台</h3><div class="meta"><span>管理软件授权、公司素材库和版本发布。</span></div></div><span class="arrow">↗</span></a>
+   <a class="row linkrow" href="http://download.mkt.bolegames.com/" target="_blank" rel="noopener"><div><h3>SimPlay 软件下载页</h3><div class="meta"><span>下载 SimPlay 和配套软件。</span></div></div><span class="arrow">↗</span></a>
+  </div>
+ </section>
+</main>
+</div>
+
+<div data-hub-page-sidecar id="project-drawer"></div>
+<div data-hub-page-sidecar class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>

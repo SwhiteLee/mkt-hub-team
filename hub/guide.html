@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>发布说明 · 博乐市场中枢</title>
+{{HUB_ASSETS}}
+</head>
+<body class="hub-portal hub-interior hub-guide" data-hub-page="guide">
+{{HUB_HEADER}}
+<main class="hub-page-inner" id="main">
+ <div class="page-head"><div><h1>发布说明</h1>
+ <p class="lede">发布网页工具、报告或电脑软件。</p></div>
+ <a class="page-action" id="guide-return" hidden>返回我的发布</a></div>
+
+<div class="guide-layout"><div><section class="guide-panel">
+<h2>发布已有项目</h2>
+ <ol class="steps">
+  <li>
+   <p>用 AI 打开项目文件夹，复制并发送下面的指令。</p>
+   <div class="say"><q>请先阅读 {{MAIN_ORIGIN}}/hub/agents.md，按说明检查这个项目并发布到公司中枢。发布钥匙从本机 .env 读取。</q><button class="copy" type="button">复制</button></div>
+  </li>
+ </ol>
+</section>
+<section class="guide-panel">
+<h2>新项目发布步骤</h2>
+ <ol class="steps">
+  <li>
+   <h3>下载模板</h3>
+   <p>下载后解压，把文件夹改成你想要的名字，比如“周报看板”。</p>
+   <a class="btn" href="{{MAIN_ORIGIN}}/hub/template.zip"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>下载模板</a>
+  </li>
+  <li>
+   <h3>用 AI 打开项目文件夹</h3>
+   <p>说明你要实现的功能，发布钥匙在本机单独配置。</p>
+   <div class="say"><q>请按 AGENTS.md 帮我做一个：……（你想要什么）</q><button class="copy" type="button">复制</button></div>
+  </li>
+  <li>
+   <h3>发布到内测区</h3>
+   <p>AI 会先在本机测试，发布成功后给你一个内测链接。</p>
+   <div class="say"><q>发布</q><button class="copy" type="button">复制</button></div>
+  </li>
+  <li>
+   <h3>预览并提交上架</h3>
+   <p>确认内测版无误后，进入「我的发布」并选择「提交上架」。超级开发者可直接选择「上架到主页」。只发布内测草稿不会通知管理员审核。</p>
+   <div class="say"><q>运行 python publish.py --status，查我的内测和正式版、通知权限和下一步</q><button class="copy" type="button">复制</button></div>
+  </li>
+ </ol>
+</section>
+</div><div><section class="guide-panel">
+<h2>发布前准备</h2>
+ <ul class="need">
+  <li><b>发布钥匙</b><span>在「我的发布」领取，配置到本机项目的 .env 文件。未开通权限时请联系管理员。</span></li>
+  <li><b>开发工具</b><span>使用 Codex、Claude Code 等工具打开项目文件夹。</span></li>
+  <li><b>公司网络</b><span>连接公司内网或公司 VPN。</span></li>
+ </ul>
+ <h2>选择发布类型</h2>
+ <ul class="kinds">
+  <li><b>网页工具</b><span>看板、清单和审片页等多人使用的工具，通过浏览器打开。</span></li>
+  <li><b>网页报告</b><span>做好的 HTML 报告，用链接分享给同事。</span></li>
+  <li><b>电脑软件</b><span>安装包、压缩包、插件和脚本等，上架后出现在「软件下载」。</span></li>
+ </ul>
+ <p class="note">仅在本机运行的视频和素材制作流程无需发布，将成品放到共享盘即可。</p>
+</section>
+<section class="guide-panel">
+<h2>常见问题</h2>
+ <details><summary>只想自己使用，怎么发布？</summary><p>告诉 AI「先查发布状态，看到“个人发布入口：可用”后才以个人使用方式发布」。作者从“我的发布”打开；个人版本不展示在公司首页。已有内测草稿也可在“我的发布”选择“设为个人使用”。</p></details>
+ <details><summary>生成周报后，怎么用钉钉通知本人？</summary><p>让 AI 打开发布包里的 AGENTS.md，照“周报生成后，用钉钉通知本人”接入。应用需要 Python 或 Node 后台。发布到内测后，请超级管理员或站负责人到“钉钉通知 → 应用权限”按应用开通一次，内测和正式共用。先给自己生成一次周报，在钉钉打开卡片，再请对方核对发送记录。</p></details>
+
+ <details><summary>程序必须在自己的电脑上运行怎么办？</summary><p>可以告诉 AI「做成中转应用」。程序须验证每次请求的签名。你的电脑关机后，同事无法使用应用。本机素材不在服务器备份范围内。程序更新后立即生效，改动较大时请主动告知管理员。</p></details>
+ <details><summary>如何更新软件版本？</summary><p>将发布文件夹中的安装包换成新版，告诉 AI 更新版本号并发布。确认下载无误后，在「我的发布」提交更新。上架后同事才能下载新版。</p></details>
+ <details><summary>图标和软件截图怎么准备？</summary><p>发布时请提供项目图标，软件还可附 0 到 5 张截图。缺图时，发布用的 AI 会先找现有标志和可用的真实截图，再根据实际功能生成图标或带标记的功能示意图。无法可靠展示时可先留空。更新只补缺少的图片。</p></details>
+ <details><summary>怎么改名字、说明或图片？</summary><p>在「我的发布」选择应用或软件，点「编辑信息」。名称、分类和图标两版共用。简介、安装说明和截图按版本编辑，保存后立即生效。软件截图可排序、放大、替换或删除，全部删除后可以选择恢复自动补图。</p></details>
+ <details><summary>怎么申请素材库、通讯录或钉钉通知？</summary><p>在「我的发布 → 应用」点「申请权限」，可以跨栏目勾选后一起提交。素材库数量不限，内测和正式版共用审批结果。个人通知和群消息分别审批。</p><p>纯网页和中转应用也可以先申请素材库、通讯录。看到「待补后台」时，请让 AI 在原项目下发布 Python 或 Node 后台版本。已有申请会自动转为待审批，不用重新提交。管理员批准后，只有带后台的版本能读取资料。</p></details>
+ <details><summary>应用里要选同事、按部门筛人？</summary><p>可以用公司通讯录名单（现在有北京海外市场、成都海外市场两份，含姓名、邮箱、部门和岗位）。跟 AI 说“用北京海外市场名单”，它会在 app.json 里申请；发布后要管理员批准，在「我的发布」里能看到批准没有。名单每 3 小时自动更新，只能在应用里用，不要导出给别人。</p></details>
+ <details><summary>文件有多大限制？</summary><p>网页类最大 200MB，软件下载最大 1GB。视频素材不要放进网页里，用链接。</p></details>
+ <details><summary>被管理员退回了？</summary><p>说“看看我的应用上架了没有”，AI 会读到管理员写的原因，照着改好再发布就行。</p></details>
+ <details><summary>发布失败了？</summary><p>失败时会写清楚原因（比如“代码里有密码”“启动后打不开”），AI 一般能自己改好再发。改了两次还不行，把它说的话发给管理员。</p></details>
+ <details><summary>链接打不开？</summary><p>要在公司网络里，第一次打开会让你用钉钉扫码登录公司账号。</p></details>
+ <details><summary>我的数据存在哪？会丢吗？</summary><p>应用存的数据放在服务器上它自己的文件夹里，重新发布不会丢，服务器每天自动备份。别的应用看不到你的数据。</p></details>
+ <details><summary>要用某个网站的密码或 API Key？</summary><p>告诉 AI，它会放进 <code>.env</code> 文件。发布时会单独加密保管，不会和代码放在一起。不要直接写在代码里，不然发布会被拒绝。</p></details>
+  <details><summary>发布钥匙丢失或泄露怎么办？</summary><p>进入「我的发布」，选择「换一把新钥匙」。旧钥匙会立即失效，请同步更新本机配置。</p></details>
+ <details><summary>不想要这个应用了？</summary><p>找管理员下架。</p></details>
+ <p class="note" style="margin-top:28px">AI 要看的详细规矩在模板的 AGENTS.md 里，你不用读。</p>
+</section>
+</div></div>
+</main>
+<div data-hub-page-sidecar class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+#!/bin/bash
+# 中枢应用的启动器：按 APP_TYPE 启动，只听 127.0.0.1:$PORT。由各应用的 systemd 服务调用。
+set -euo pipefail
+DEPS="${HOME}/../deps"
+case "${APP_TYPE:-static}" in
+  static)
+    exec python3 -m http.server "$PORT" --bind 127.0.0.1 --directory .
+    ;;
+  relay)
+    exec python3 /usr/local/lib/mkt-hub/relay.py
+    ;;
+  python)
+    if [ -x "$DEPS/venv/bin/python" ]; then PY="$DEPS/venv/bin/python"; else PY=python3; fi
+    exec "$PY" app.py
+    ;;
+  node)
+    export PATH="$DEPS/node_modules/.bin:$PATH"
+    exec npm start --silent
+    ;;
+  *)
+    echo "不认识的应用类型：${APP_TYPE}" >&2; exit 1 ;;
+esac

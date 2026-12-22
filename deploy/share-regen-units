@@ -1,0 +1,196 @@
+#!/usr/bin/python3
+"""S5：先手动停 mkt-hub，整个维护期间保持停止。ops.app_lock 是进程内的锁，
+独立脚本拿它不能挡住 hubd。用状态目录上的 flock 排斥同时运行的本脚本。
+用法：sudo /usr/local/lib/mkt-hub/share-regen-units [--dry-run] [--only 应用编号]
+"""
+import argparse
+import datetime
+import difflib
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+INSTALLED = Path("/usr/local/lib/mkt-hub")
+
+
+def ctl(*args):
+    return subprocess.run(["systemctl", *args], check=True, text=True,
+                          stdout=subprocess.PIPE, timeout=120).stdout.strip()
+
+
+def require_hub_stopped(testing):
+    r = subprocess.run(["systemctl", "show", "--all", "-p", "LoadState", "-p", "ActiveState",
+                        "-p", "MainPID", "mkt-hub.service"], text=True, capture_output=True, timeout=10)
+    props = dict(line.split("=", 1) for line in r.stdout.splitlines() if "=" in line)
+    if testing and props.get("LoadState") == "not-found" and props.get("ActiveState") == "inactive":
+        return
+    if r.returncode or props != {"LoadState": "loaded", "ActiveState": "inactive", "MainPID": "0"}:
+        raise RuntimeError("无法确认中枢已停止。请先停止 mkt-hub 并在维护期间保持停止")
+
+
+class LocalResponse(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None  # 3xx 本身就是本机响应，不能跟去别的地址
+
+
+def verify_running(unit, port, old_pid):
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), LocalResponse())
+    deadline = time.monotonic() + 10
+    url = f"http://127.0.0.1:{port}/"
+    while time.monotonic() < deadline:
+        try:
+            with opener.open(url, timeout=max(0.01, deadline - time.monotonic())):
+                break
+        except urllib.error.HTTPError as response:
+            response.close()  # 4xx、5xx 也证明端口能应答
+            break
+        except OSError:
+            time.sleep(0.1)
+    else:
+        raise RuntimeError(f"{url} 在 10 秒内没有 HTTP 响应")
+    pid = int(ctl("show", "-p", "MainPID", "--value", unit))
+    if ctl("is-active", unit) != "active" or pid <= 0 or not Path(f"/proc/{pid}").exists():
+        raise RuntimeError(f"{unit} 没有正在运行的主进程")
+    if old_pid and (pid == old_pid or Path(f"/proc/{old_pid}").exists()):
+        raise RuntimeError(f"{unit} 的旧主进程 {old_pid} 仍在")
+    return str(pid)
+
+
+def replace_unit(path, content, metadata):
+    # 同目录原子替换，保留旧 unit 的权限（正式机可能是 0600）。
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        pending = Path(tmp.name)
+        try:
+            tmp.write(content)
+            tmp.close()
+            shutil.copystat(metadata, pending)
+            os.replace(pending, path)
+        finally:
+            pending.unlink(missing_ok=True)
+
+
+def regenerate(core, ops, data, aid, backup, dry):
+    app = data["apps"][aid]
+    if app["id"] != aid:
+        raise ValueError("状态文件中的应用编号不一致")
+    if app["type"] == "download":
+        print(f"{aid}：下载项，跳过")
+        return
+    if not isinstance(aid, str) or Path(aid).name != aid or not aid:
+        raise ValueError("应用编号不正确")
+    unit = f"mkt-app-{aid}.service"
+    path = ops.UNIT_DIR / unit
+    if path.is_symlink():
+        raise ValueError(f"{path} 是符号链接，请检查")
+    if app["type"] == "static" and not path.exists():
+        print(f"{aid}：静态应用没有本地 unit，跳过")
+        return
+    shares = core.effective_shares(data, app)
+    directory = core.effective_directory(data, app)
+    new = core.systemd_unit(app, ops.APPS_ROOT.as_posix(), shares=shares, directory=directory)
+    old = path.read_bytes()
+    if dry:
+        new_lines = new.splitlines(True)
+        # 老 unit 可能有人手写过环境变量，只展示中枢生成的已知值。
+        old_lines = ["Environment=（旧配置的自定义值已隐藏）\n"
+                     if line.lstrip().startswith("Environment=") and line not in new_lines else line
+                     for line in old.decode().splitlines(True)]
+        diff = difflib.unified_diff(old_lines, new_lines,
+                                    fromfile=str(path), tofile=f"{unit}（重建后）")
+        print("".join(diff) or f"{aid}：配置相同", end="\n")
+        return
+    if directory and ops.dirlists.installed(app) != set(directory):
+        raise RuntimeError("通讯录文件与授权不一致，请先在中枢核实名单")
+    state = ctl("show", "-p", "ActiveState", "--value", unit)
+    pid = int(ctl("show", "-p", "MainPID", "--value", unit))
+    active = state == "active"
+    if state not in ("active", "inactive", "failed") or active != (pid > 0):
+        raise RuntimeError(f"服务尚未稳定（{state}，MainPID={pid}），请检查")
+    backup.mkdir(mode=0o700, exist_ok=True)
+    saved = backup / unit
+    shutil.copy2(path, saved)
+    try:
+        replace_unit(path, new.encode(), saved)
+        ctl("daemon-reload")
+        if active:
+            ctl("restart", unit)
+            running = verify_running(unit, app["port"], pid)
+            if ops._proc_shares(running) != shares:
+                raise RuntimeError("运行中应用实际可见的素材库与批准不符")
+            if (directory or b":/hub-directory" in old) and not ops.directory_matches(app, running, directory):
+                raise RuntimeError("运行中应用实际可见的名单与批准不符")
+        elif ctl("show", "-p", "ActiveState", "--value", unit) not in ("inactive", "failed"):
+            raise RuntimeError("原先停止的应用被拉起")
+    except (Exception, KeyboardInterrupt) as reason:
+        try:
+            replace_unit(path, saved.read_bytes(), saved)
+            ctl("daemon-reload")
+            if active:
+                ctl("reset-failed", unit)
+                ctl("restart", unit)
+                verify_running(unit, app["port"], 0)
+            else:
+                ctl("stop", unit)
+                if ops._still_running(unit.removesuffix(".service")):
+                    raise RuntimeError("应用仍有进程")
+        except (Exception, KeyboardInterrupt) as rollback:
+            raise RuntimeError(f"{reason}；回退未核实：{rollback}。旧文件在 {saved}") from rollback
+        raise RuntimeError(f"{reason}；已恢复旧配置并核实原来的运行状态") from reason
+    print(f"{aid}：{'已重启并核实' if active else '已改配置，保持停止'}")
+
+
+def main():
+    import fcntl
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--only", metavar="APP_ID")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+    if os.geteuid() != 0:
+        raise RuntimeError("请用 root 运行")
+    test_hub = os.environ.get("MKT_REGEN_TEST_HUB")
+    if test_hub and (INSTALLED / "hubd.py").exists():
+        raise RuntimeError("装有正式中枢，拒绝测试模式")
+    lib = Path(test_hub) if test_hub else INSTALLED
+    if not (lib / "hubd.py").is_file():
+        raise RuntimeError("没有找到已安装的 hubd.py")
+    sys.path.insert(0, str(lib.resolve()))
+    import core
+    import ops
+    state_dir = Path(os.environ.get("MKT_STATE_DIR", "/var/lib/mkt-hub"))
+    config = Path(os.environ["MKT_REGEN_TEST_CONFIG"]) if test_hub else Path("/etc/mkt-hub")
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    backup = config / f"unit-backup-{stamp}"
+    fd = os.open(state_dir, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        require_hub_stopped(bool(test_hub))
+        state = state_dir / "state.json"
+        if not state.is_file():
+            raise RuntimeError(f"找不到 {state}")
+        data = core.State(state).data
+        if args.only is not None and args.only not in data["apps"]:
+            raise ValueError(f"应用不存在：{args.only}")
+        for aid in ([args.only] if args.only is not None else sorted(data["apps"])):
+            try:
+                require_hub_stopped(bool(test_hub))
+                regenerate(core, ops, data, aid, backup, args.dry_run)
+            except (Exception, KeyboardInterrupt) as error:
+                raise RuntimeError(f"{aid}：{error}") from error
+    finally:
+        if backup.exists():
+            print(f"旧配置备份在 {backup}")
+        os.close(fd)
+
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    try:
+        main()
+    except (Exception, KeyboardInterrupt) as error:
+        sys.exit(f"已停止：{error}")

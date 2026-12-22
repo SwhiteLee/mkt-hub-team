@@ -1,0 +1,5 @@
+backup/* text eol=lf
+*.sh text eol=lf
+hub/* text eol=lf
+deploy/* text eol=lf
+publish/* text eol=lf

@@ -1,0 +1,10 @@
+[Unit]
+Description=每天 02:30 备份系统盘到新硬盘
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

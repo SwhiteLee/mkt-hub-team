@@ -1,0 +1,6 @@
+.env
+*.bak
+__pycache__/
+out/
+.impeccable/hook.cache.json
+对话记录/

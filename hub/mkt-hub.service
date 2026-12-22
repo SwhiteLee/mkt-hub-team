@@ -1,0 +1,16 @@
+[Unit]
+Description=市场部中枢（管理页、登录、发布）
+After=network-online.target nginx.service
+RequiresMountsFor=/data
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/mkt-hub/hub.env
+ExecStart=/usr/bin/python3 /usr/local/lib/mkt-hub/hubd.py
+Restart=on-failure
+RestartSec=3
+# 中枢要建账号、写服务、改 nginx，所以用 root；只听 127.0.0.1，由 nginx 转进来
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

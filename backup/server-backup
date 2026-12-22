@@ -1,0 +1,147 @@
+#!/bin/bash
+# 服务器系统盘每日备份到 /data/backup/system（新硬盘）
+# - 每天一份快照，没变的文件用硬链接，不重复占空间
+# - SQLite 数据库用在线备份接口拷一份一致的副本，并做 quick_check
+# - 保留：最近 14 份每天；再往前每周一份，保留约 60 天
+# 撤回：systemctl disable --now server-backup.timer；删 /etc/systemd/system/server-backup.*、本脚本、/data/backup/system
+set -uo pipefail
+
+DEST_ROOT=/data/backup/system
+SOURCES=(
+  /etc /opt /root /home /srv /var/www /var/spool/cron
+  /var/lib/private
+  /var/lib/simplay-release /var/lib/simplay-verify /var/lib/simplay-share
+  /var/lib/simplay-intranet-libraries /var/lib/simplay-intranet-releases
+  /var/lib/competitor-workbench
+  /usr/local/sbin /usr/local/bin
+  /var/lib/mkt-hub
+  /data/apps
+)
+EXCLUDES=(
+  --exclude=/root/.npm/ --exclude=/root/.cache/ --exclude=/home/*/.cache/
+  --exclude=/opt/google/ --exclude=/var/lib/competitor-workbench/.cache/
+  --exclude=*.sqlite3-shm --exclude=*.sqlite-shm
+  --exclude=/data/apps/*/deps/ --exclude=/data/apps/*/tmp/ --exclude=/data/apps/*/release.prev/ --exclude=/data/apps/.uploads/
+)
+
+exec 9>/run/server-backup.lock
+flock -n 9 || { echo "已有备份在运行，跳过"; exit 0; }
+
+if ! mountpoint -q /data; then
+  echo "错误：/data 没有挂载，不备份（防止写满系统盘）" >&2
+  exit 1
+fi
+
+mkdir -p "$DEST_ROOT"
+chmod 700 /data/backup "$DEST_ROOT"
+chown root:root /data/backup "$DEST_ROOT"
+
+STAMP=$(date +%Y-%m-%d_%H%M)
+NEW="$DEST_ROOT/$STAMP"
+TMP="$DEST_ROOT/.in-progress-$STAMP"
+LATEST="$DEST_ROOT/latest"
+rm -rf "$DEST_ROOT"/.in-progress-*
+mkdir -p "$TMP"
+
+LINK=()
+[ -d "$LATEST/" ] && LINK=(--link-dest="$(readlink -f "$LATEST")")
+
+EXISTING=()
+for s in "${SOURCES[@]}"; do [ -e "$s" ] && EXISTING+=("$s"); done
+
+START=$(date +%s)
+nice -n 19 ionice -c3 rsync -aHAXR --numeric-ids --delete "${EXCLUDES[@]}" "${LINK[@]}" \
+  "${EXISTING[@]}" "$TMP/" 2>"$TMP/.rsync-errors.txt"
+RS=$?
+# 24 = 备份过程中有文件消失（正常现象，如临时文件）
+if [ $RS -ne 0 ] && [ $RS -ne 24 ]; then
+  echo "错误：rsync 返回 $RS，详情见 $TMP/.rsync-errors.txt" >&2
+  OK=false
+else
+  OK=true
+fi
+
+# 一致的数据库副本 + 检查
+mkdir -p "$TMP/_meta"
+python3 - "$TMP" "${EXISTING[@]}" > "$TMP/_meta/sqlite-check.txt" <<'PY'
+import os, sqlite3, sys
+dest, srcs = sys.argv[1], sys.argv[2:]
+bad = 0
+for s in srcs:
+    for root, dirs, files in os.walk(s):
+        dirs[:] = [d for d in dirs if d not in ("node_modules", ".cache", ".npm")]
+        for f in files:
+            if not f.endswith((".sqlite3", ".sqlite", ".db")):
+                continue
+            src = os.path.join(root, f)
+            out = dest + src
+            if not os.path.exists(out):
+                continue
+            tmp = out + ".backup-tmp"
+            try:
+                a = sqlite3.connect(f"file:{src}?mode=ro", uri=True, timeout=30)
+                b = sqlite3.connect(tmp)
+                a.backup(b)
+                r = b.execute("PRAGMA quick_check").fetchone()[0]
+                a.close(); b.close()
+                st = os.stat(src)
+                os.chown(tmp, st.st_uid, st.st_gid)
+                os.chmod(tmp, st.st_mode & 0o7777)
+                os.replace(tmp, out)  # 新文件替换，不影响旧快照里的硬链接
+                for ext in ("-wal", "-shm"):
+                    if os.path.exists(out + ext):
+                        os.remove(out + ext)
+                print(f"{r}\t{src}")
+                if r != "ok":
+                    bad += 1
+            except Exception as e:
+                # 只有服务数据（/var/lib、/opt、/etc）出错才算备份失败；桌面程序的小数据库只记录
+                if src.startswith(("/var/lib/", "/opt/", "/etc/")):
+                    bad += 1
+                    print(f"失败:{e}\t{src}")
+                else:
+                    print(f"跳过(保留原样拷贝):{e}\t{src}")
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+sys.exit(1 if bad else 0)
+PY
+SQ=$?
+[ $SQ -ne 0 ] && OK=false
+
+dpkg --get-selections > "$TMP/_meta/packages.txt" 2>/dev/null
+systemctl list-unit-files --no-pager > "$TMP/_meta/unit-files.txt" 2>/dev/null
+crontab -l > "$TMP/_meta/root-crontab.txt" 2>/dev/null
+lsblk -o NAME,SIZE,MOUNTPOINT,UUID > "$TMP/_meta/disks.txt" 2>/dev/null
+
+mv "$TMP" "$NEW"
+ln -sfn "$NEW" "$LATEST"
+
+# 保留规则
+python3 - "$DEST_ROOT" <<'PY'
+import os, sys, shutil, datetime as dt
+root = sys.argv[1]
+snaps = sorted(d for d in os.listdir(root) if len(d) == 15 and d[4] == "-" and d[10] == "_")
+keep = set(snaps[-14:])
+weeks = {}
+now = dt.datetime.now()
+for d in snaps:
+    t = dt.datetime.strptime(d, "%Y-%m-%d_%H%M")
+    if (now - t).days <= 60:
+        weeks[t.isocalendar()[:2]] = d  # 每周留最后一份
+keep |= set(weeks.values())
+for d in snaps:
+    if d not in keep:
+        shutil.rmtree(os.path.join(root, d), ignore_errors=True)
+        print("删除旧备份", d)
+PY
+
+SECS=$(( $(date +%s) - START ))
+SIZE=$(du -sh "$NEW" 2>/dev/null | cut -f1)
+TOTAL=$(du -sh "$DEST_ROOT" 2>/dev/null | cut -f1)
+COUNT=$(ls -d "$DEST_ROOT"/20* 2>/dev/null | wc -l)
+cat > "$DEST_ROOT/status.json" <<EOF
+{"time": "$(date -Iseconds)", "ok": $OK, "snapshot": "$STAMP", "rsync_code": $RS, "sqlite_ok": $([ $SQ -eq 0 ] && echo true || echo false), "seconds": $SECS, "snapshot_size": "$SIZE", "total_size": "$TOTAL", "snapshots": $COUNT}
+EOF
+cat "$DEST_ROOT/status.json"
+$OK || exit 1
+exit 0

@@ -1,0 +1,111 @@
+{
+  "endpoint": "POST /hub/device/rebind",
+  "bridge": "POST /api/internal/rebind_worker",
+  "encoding": "UTF-8 JSON, no duplicate names; B unpadded base64url, H lowercase SHA256 hex. Sign original payload ASCII, never parse and reserialize before verifying.",
+  "device_outer": {
+    "payload": "B(raw inner JSON bytes)",
+    "signature": "B(Ed25519.sign(ASCII('MKT-DEVICE-V1.'+payload)))"
+  },
+  "device_inner": {
+    "v": 1,
+    "app": "ad-account-pool",
+    "hub_stage": "live",
+    "pool_env": "lab",
+    "scope": "pool.rebind.recovery",
+    "account_ids": [
+      19
+    ],
+    "device": "H(SPKI DER)",
+    "grant": "register empty; otherwise 32 lowercase hex",
+    "ts": "integer Unix seconds ±60",
+    "nonce": "B(16 random bytes)",
+    "operation": "register|renew|read|claim|heartbeat|save|fail|cancel",
+    "input": {},
+    "ticket": "register/renew empty; otherwise B(32 bytes)"
+  },
+  "bridge_outer": {
+    "payload": "B(raw inner JSON bytes)",
+    "mac": "lower hex HMAC-SHA256(key=32 bytes from hex, ASCII('MKT-BRIDGE-V1.'+payload))"
+  },
+  "bridge_inner": {
+    "v": 1,
+    "app": "ad-account-pool",
+    "hub_stage": "live",
+    "pool_env": "lab",
+    "scope": "pool.rebind.recovery",
+    "account_ids": [
+      19
+    ],
+    "device": "64 lowercase hex",
+    "grant": "32 lowercase hex",
+    "owner": "lowercase approving email",
+    "ts": "integer Unix seconds ±30",
+    "nonce": "B(16 fresh random bytes, remember 120s)",
+    "operation": "read|claim|heartbeat|save|fail|cancel",
+    "input": "same object as device input",
+    "request_sha256": "H(B-decoded device payload bytes, for audit only; MAC covers entire envelope)"
+  },
+  "name": "mkt-pool-device-v1",
+  "inputs": {
+    "register": {
+      "public_key": "B(44-byte Ed25519 SPKI DER)"
+    },
+    "renew": {},
+    "read": {},
+    "claim": {
+      "account_id": 19,
+      "request_id": "existing job id",
+      "optional": [
+        "registered_ids (only [19])",
+        "retry"
+      ]
+    },
+    "heartbeat": {
+      "job_id": "string",
+      "optional": [
+        "verification"
+      ]
+    },
+    "save": {
+      "job_id": "string",
+      "identity": "existing schema",
+      "bundle": "existing schema"
+    },
+    "fail": {
+      "job_id": "string",
+      "reason": "existing schema"
+    },
+    "cancel": {
+      "job_id": "string"
+    }
+  },
+  "responses": {
+    "register": {
+      "ok": true,
+      "device": "fingerprint",
+      "grant": "grant id",
+      "expires_at": "Unix seconds",
+      "admin_path": "/admin/"
+    },
+    "renew": {
+      "ok": true,
+      "ticket": "B(32 bytes)",
+      "expires_at": "Unix seconds"
+    },
+    "business": "Status and JSON returned from authenticated pool handler",
+    "error": {
+      "ok": false,
+      "error": "invalid|expired|pending|forbidden|revoked|replay|unavailable|busy"
+    }
+  },
+  "policy": {
+    "pending_seconds": 600,
+    "ticket_seconds": 300,
+    "device_nonce_retention_s": 180,
+    "bridge_nonce_retention_s": 120,
+    "bridge_key_env": "MKT_POOL_REBIND_BRIDGE_KEY_HEX",
+    "bridge_target": "fixed 127.0.0.1 app port, never an input URL",
+    "bridge_request_sha256": "SHA256 hex of decoded device payload for audit; not a substitute for the MAC",
+    "automatic_retry": "no retry on unknown result"
+  }
+}

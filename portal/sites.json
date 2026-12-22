@@ -1,0 +1,98 @@
+{
+  "domain": "mkt.bolegames.com",
+  "server_ip": "192.168.0.76",
+  "share_nas_hosts": ["10.163.0.55", "10.163.0.56", "10.211.0.211", "192.168.0.50"],
+  "sites": [
+    {
+      "name": "竞品洞察工作台",
+      "mode": "path",
+      "path": "/insight/",
+      "target": "http://unix:/run/competitor-workbench/http.sock:/",
+      "desc": "做单品报告、周报和品类汇总，看竞品档案",
+      "owner": "于函正",
+      "login": true,
+      "identity": true,
+      "open_paths": ["api/collector/"],
+      "home_btn": false,
+      "note": "谁能用、能不能改由中枢权限表决定（2026-11-11）。采集插件的地址用插件自己的钥匙，不走中枢登录。"
+    },
+    {
+      "name": "竞品素材报告",
+      "mode": "path",
+      "path": "/reports/",
+      "target": "http://127.0.0.1:8090/",
+      "desc": "各品类竞品档案和每周素材周报",
+      "root_links": [
+        "play/"
+      ],
+      "owner": "于函正",
+      "login": true,
+      "track": true
+    },
+    {
+      "name": "竞品素材报告（旧地址）",
+      "host": "reports",
+      "mode": "moved",
+      "to": "/reports/",
+      "hidden": true,
+      "desc": "跳到新地址"
+    },
+    {
+      "name": "SimPlay 服务器后台",
+      "host": "simplay",
+      "target": "https://192.168.0.76:8443",
+      "mode": "redirect",
+      "desc": "SimPlay 平台管理后台",
+      "path": "/admin",
+      "note": "暂时跳转到原地址，等 https 证书后改成直接转发",
+      "hidden": true
+    },
+    {
+      "name": "软件下载",
+      "host": "download",
+      "target": "https://192.168.0.76:8446",
+      "mode": "proxy",
+      "desc": "市场部常用软件和工具下载",
+      "path": "/downloads",
+      "tip": "地址栏会显示「不安全」：这是因为还没装网站证书，只是提醒连接没加密，在公司内网里使用没问题。",
+      "hidden": true,
+      "software": {
+        "name": "SimPlay",
+        "desc": "公司内部素材播放工具：浏览、搜索视频、图片、GIF、PNG 序列帧、PSD、字体，支持双路对比播放和逐帧查看。",
+        "url": "http://download.mkt.bolegames.com/",
+        "how": "下载和你电脑一致的版本（已经帮你选好了）\n双击安装包，按提示完成安装\n以后新版本会在软件里自动更新",
+        "docs": {
+          "Mac 第一次安装看这里": "1. 双击下载好的 SimPlay-版本号-mac.pkg。\n2. 出现“无法验证开发者”时，点“完成”。\n3. 打开 系统设置 → 隐私与安全性，拉到最下面，点“仍要打开”，输入开机密码。\n4. 在安装程序里点 继续 → 安装，SimPlay 会装进“应用程序”文件夹。",
+          "素材库说明": "本机文件夹和公司 Share 都能添加为素材库；Share 需要这台电脑本身能打开（打不开请联系 IT 开通权限）。"
+        }
+      }
+    },
+    {
+      "name": "软件下载",
+      "mode": "link",
+      "url": "https://mkt.bolegames.com/software/",
+      "desc": "市场部常用的软件、插件和工具，都在这一页下载",
+      "owner": "于函正"
+    }
+  ],
+  "tls": {
+    "cert": "/etc/nginx/ssl/bolegames.com.pem",
+    "key": "/etc/nginx/ssl/bolegames.com.key",
+    "covers": "*.bolegames.com（DigiCert，2027-02-22 到期）：只管 mkt.bolegames.com，管不到 xxx.mkt.bolegames.com"
+  },
+  "sso": {
+    "path": "/login/sso",
+    "target": "http://127.0.0.1:8100/login/sso",
+    "prefix": "",
+    "note": "Bole Auth 回调：先到中枢。中枢自己发起的登录由中枢核实，其余原样转给竞品洞察的 /insight/login/sso。令牌不记日志。",
+    "forward_to": {
+      "path": "/insight/login/sso",
+      "target": "http://unix:/run/competitor-workbench/http.sock:/login/sso",
+      "prefix": "/insight"
+    }
+  },
+  "hub": {
+    "target": "http://127.0.0.1:8100",
+    "apps_conf": "/etc/nginx/mkt-apps.conf"
+  }
+}

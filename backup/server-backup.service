@@ -1,0 +1,11 @@
+[Unit]
+Description=系统盘每日备份到 /data/backup/system
+RequiresMountsFor=/data
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/server-backup
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=3h

@@ -1,0 +1,192 @@
+/* 项目信息与功能申请使用相同的编辑面板。 */
+dialog.project-window,dialog.project-enlarge,dialog.shot-modal {
+  box-sizing:border-box; padding:0; border:0; color:var(--ink); background:var(--surface);
+  font:14px/1.55 var(--hub-font); box-shadow:var(--hub-shadow); text-align:left; overflow:hidden;
+}
+dialog.project-window::backdrop,dialog.project-enlarge::backdrop,dialog.shot-modal::backdrop {background:rgb(9 17 34 / .46)}
+dialog.project-window {margin:0 0 0 auto; width:min(498px,100%); height:100dvh; max-height:100dvh; max-width:100%}
+.project-window[open] {display:flex}
+@media (prefers-reduced-motion:no-preference) {
+  .project-window[open] {animation:project-enter .2s var(--ease-out)}
+  @keyframes project-enter {from{transform:translateX(28px);opacity:.2}}
+}
+.project-window * {box-sizing:border-box}
+.project-window [hidden],.shot-label[hidden] {display:none!important}
+dialog.project-window form.project-form {display:flex; width:100%; min-width:0; margin:0; flex:1; flex-direction:column; flex-wrap:nowrap; gap:0; padding:0; text-align:left; font:inherit}
+.project-window .project-form>header,.project-window .project-form>footer {
+  padding:15px 22px; display:flex; align-items:center; gap:10px; flex:none;
+  border-block-end:1px solid var(--line); background:var(--surface); color:var(--ink)
+}
+.project-window .project-form>footer {justify-content:flex-end; border-bottom:0; border-top:1px solid var(--line)}
+.project-window h2 {font:650 18px/1.4 var(--hub-font);margin:0;overflow-wrap:anywhere;color:var(--ink)}
+.project-window small,.pj-summary small,.project-window output {display:block;color:var(--muted);font-size:12px;font-weight:400;overflow-wrap:anywhere}
+.project-window footer :is(small,output),.project-window h2 {margin-right:auto}
+.project-window button,.shot-gallery button,.project-enlarge button,#project-tabs button {appearance:none;cursor:pointer;border:0;font:inherit;color:inherit;background:none;padding:0;min-height:32px;line-height:1.4}
+.project-window button:disabled {opacity:.42;cursor:default}
+.project-window button:enabled:hover {color:var(--link)}
+.project-window .project-x {width:34px;font-size:24px;color:var(--muted)}
+.project-window footer button {font-size:14px;font-weight:550;border:1px solid var(--hub-control-line);border-radius:9px;padding:7px 16px;min-height:36px;white-space:nowrap}
+dialog.project-window .project-form footer button.pj-primary:enabled {background:var(--hub-primary-bg,#0958d9);color:var(--hub-primary-ink,#fff);border-color:transparent}
+.project-window footer .pj-primary:enabled:hover {filter:brightness(1.09)}
+.project-error {color:var(--bad,#d94949);padding:8px 22px;font-size:13px;overflow-wrap:anywhere}
+.project-error:empty {display:none}
+.project-scroll,.project-proof {flex:1;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px 22px;scrollbar-gutter:stable}
+.project-scroll section:first-child {margin-top:0}
+.project-scroll section+section {border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.project-window .project-scroll section {display:block;background:transparent;color:inherit}
+.project-split,.project-avatar,.project-window .project-tools,.pj-footer {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.project-split {justify-content:space-between;gap:6px}
+.project-avatar {flex-wrap:nowrap;gap:14px;margin-block:14px}
+.project-avatar>div {min-width:0;overflow-wrap:anywhere}
+.project-icon,.project-avatar .project-icon img,.project-tile img,.developer-thumb img {display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:13px;background:var(--selected);color:var(--link);font-size:20px;font-weight:650;object-fit:cover}
+.project-tile img,.developer-thumb img {width:100%;height:100%;border-radius:inherit}
+.hub-admin .project-table .project-tile:has(img) {padding:0;background:none}
+.project-window .project-tools {gap:0 15px}
+.project-window .project-tools button,.project-scroll .project-split button {color:var(--link);font-size:13px}
+.project-window button.pj-danger {color:var(--bad,#d94949)}
+.project-two {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px}
+dialog.project-window .project-form .project-scroll label {display:grid;gap:6px;min-width:0;font-size:13px;font-weight:550;color:var(--ink);margin:10px 0 0;text-align:left}
+dialog.project-window .project-scroll :is(input:not([type=checkbox],[type=range],[type=file]),textarea) {
+  box-sizing:border-box;border:1px solid var(--hub-control-line);border-radius:9px;padding:8px 10px;
+  min-width:0;max-width:100%;width:100%;background:var(--surface);color:var(--ink);font:400 14px/1.5 var(--hub-font);resize:vertical;margin:0
+}
+dialog.project-window .project-scroll :is(input,textarea):focus-visible {outline:2px solid var(--focus);outline-offset:1px}
+dialog.project-window .project-form .project-scroll label.project-pin {display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+.project-window .project-pin span {line-height:1.75}
+dialog.project-window input[type=checkbox] {width:17px;height:17px;margin:0;padding:0;accent-color:var(--accent,var(--link));flex:none}
+dialog.project-window .project-pin input[role=switch] {appearance:none;width:38px;height:22px;background:var(--hub-control-line);border:0;border-radius:22px;cursor:pointer}
+.project-pin input:before {content:"";display:block;width:16px;height:16px;border-radius:100%;background:white;margin:3px;transition:transform .16s}
+dialog.project-window .project-pin input[role=switch]:checked {background:var(--accent,var(--focus))}
+.project-pin input:checked:before {transform:translateX(16px)}
+.project-window .project-segment {background:var(--surface-soft);border:1px solid var(--line);padding:3px;display:flex;border-radius:10px;gap:3px;max-width:100%}
+.project-window .project-segment button {flex:auto;padding:5px 9px;min-width:0;overflow-wrap:anywhere;font-size:13px;color:var(--muted);border-radius:7px}
+.project-window .project-segment button[aria-pressed=true] {background:var(--surface);box-shadow:0 1px 3px #0002;color:var(--ink);font-weight:600}
+.project-shots {margin-block:14px}
+.project-film,.pj-pics,.shot-strip {display:flex;align-items:center;gap:10px;padding:4px 2px;margin-top:8px;min-width:0}
+.project-film button,.shot-strip button,.pj-pics img {position:relative;width:18%;aspect-ratio:1.5;display:grid;place-items:center;min-width:0;border:0;overflow:hidden;background:var(--surface-soft);border-radius:8px;padding:0}
+.project-film button[draggable] {cursor:grab}
+.project-film button[aria-pressed=true],.shot-gallery .shot-strip button[aria-pressed=true] {box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--link)}
+.project-film button[data-do=add] {border:1px dashed var(--hub-control-line);font-size:22px;color:var(--muted)}
+.project-film img,.pj-pics img,.shot-gallery .shot-strip img {display:block;height:100%;width:100%;object-fit:cover;border-radius:inherit;position:absolute;inset:0}
+.pj-pics img {position:static;height:auto;width:18%;border-radius:7px}
+.project-film span {position:absolute;bottom:3px;left:3px;background:#090e1fcc;color:#fff;border-radius:4px;font-size:11px;padding:1px 5px}
+.project-crop {background:var(--surface-soft);padding:12px;border-radius:12px;display:grid;grid-template-columns:minmax(90px,130px) minmax(0,1fr);gap:14px}
+.project-crop canvas {display:block;width:100%;border-radius:20%;background:var(--surface)}
+dialog.project-window .project-form .project-crop label {display:flex;align-items:center;white-space:nowrap;margin-top:3px}
+.project-crop input[type=range] {width:100%;min-width:0;accent-color:var(--link);border:0;padding:0}
+dialog.project-window .project-form .project-scroll input[type=search] {margin:14px 0 6px}
+.project-window .project-scroll .pj-options {max-height:43vh;overflow:auto;overscroll-behavior:contain}
+.project-window .pj-prerequisite {margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--selected);color:var(--ink);font-size:13px;line-height:1.65}
+.project-window .pj-empty {text-align:center;padding:28px 4px}
+.project-window .project-scroll [hidden] {display:none!important}
+@media(max-width:440px) {
+  .project-window .project-segment button {padding-inline:3px;font-size:12px}
+}
+dialog.project-window .project-form .pj-options label {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);margin:0;min-height:46px;overflow-wrap:anywhere}
+.project-proof {display:none}
+@media(min-width:960px){
+  dialog.project-edit {width:min(100%,1040px);border-radius:14px 0 0 14px}
+  .project-proof {display:block;padding:28px;background:var(--surface-soft);border-right:1px solid var(--line);overflow-wrap:anywhere}
+  .project-proof .project-avatar {margin:30px 0 12px}
+  .project-proof figure {margin:20px 0;position:relative}
+  .project-proof figure img {width:100%;aspect-ratio:16/9;object-fit:contain;background:var(--surface);border-radius:14px}
+  .project-proof figure span {position:absolute;left:10px;bottom:14px;background:#121827bc;color:white;border-radius:6px;padding:5px 9px;font-size:12px}
+  .project-proof p {white-space:pre-line;line-height:1.75;color:var(--muted);margin:10px 0 22px}
+}
+.hub-admin .project-table .ant-table-tbody .row td {vertical-align:middle}
+.hub-admin .project-table .operations .actions {gap:5px 10px;justify-content:flex-end}
+.hub-admin .project-table .operations .actions :is(.ant-btn,.btn) {min-height:32px;padding-inline:4px;background:transparent;border-color:transparent;box-shadow:none}
+.hub-admin .project-table .operations .actions [data-act=metadata-open] {color:var(--link);font-weight:550}
+.hub-admin .project-table .operations .actions .ant-btn:hover {background:var(--surface-soft)}
+.hub-admin .project-table th.operations {text-align:right}
+.hub-admin .project-table .project-name .meta {font-size:12px;line-height:1.55;gap:5px 12px}
+.hub-me #project-tabs {display:flex;gap:20px;border-bottom:1px solid var(--line);margin:0 0 20px}
+.hub-me #project-tabs[hidden] {display:none}
+#project-tabs button {border-radius:0;font-weight:550;padding:0 4px 11px;font-size:15px;color:var(--muted);border-bottom:2px solid transparent}
+#project-tabs button[aria-pressed=true] {border-color:var(--link);color:var(--link)}
+#project-tabs small {margin-left:5px;font-size:12px}
+.hub-me #list {gap:20px}
+.hub-me #list .developer-thumb:has(img) {width:44px;height:44px;min-height:0;padding:0;background:transparent}
+.hub-me #list .developer-thumb img {min-height:0;object-fit:contain}
+@media(min-width:1000px) {
+  .hub-me #list .developer-project:only-child {grid-column:1/-1}
+  .hub-me #list .developer-project:only-child .ant-card-body {
+    display:grid;grid-template-columns:1.1fr 1fr;column-gap:28px;align-items:start
+  }
+  .hub-me #list .developer-project:only-child .ant-card-body>* {grid-column:1;min-width:0}
+  .hub-me #list .developer-project:only-child .ant-card-body>.pj-summary {
+    grid-area:1/2/5/3;align-self:stretch;border-left:1px solid var(--line);padding-left:28px;margin-top:0
+  }
+  .hub-me #list .developer-project:only-child .ant-card-body>.pj-footer {grid-column:1/-1}
+}
+.hub-me #list .developer-project .ant-card-body {padding:20px}
+.hub-me #list .developer-project .developer-versions {display:flex;flex-direction:column;padding:0 14px}
+.hub-me #list .developer-versions>div {display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:10px 0;border:0}
+.hub-me #list .developer-versions>div+div {border-inline-start:0;border-top:1px solid var(--line)}
+.hub-me .developer-versions dt {font-size:13px;color:var(--ink)}
+.hub-me .developer-versions dt b {margin-left:5px;font-size:14px;font-weight:600}
+.hub-me .developer-versions dt small {display:block;color:var(--muted);font-size:12px}
+.hub-me #list .developer-versions dd {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.hub-me #list .developer-versions .ant-btn {padding-inline:9px;min-height:30px;height:auto;font-size:12px}
+.hub-me .developer-project .catalog-entry-copy {min-width:0;overflow-wrap:anywhere}
+.hub-me .developer-project .desc {overflow-wrap:anywhere;white-space:pre-line}
+.pj-summary {margin-block:8px 16px}
+.pj-resources {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px;font-size:13px}
+.pj-resources small {margin-top:4px;color:var(--muted)}
+.pj-states {font-size:12px;margin-top:10px;color:var(--muted)}
+.pj-states summary {cursor:pointer}
+.hub-me #list .pj-footer {margin-top:auto;padding-top:15px;border-top:1px solid var(--line);gap:6px 13px}
+.hub-me #list .pj-footer button.link {padding:0 4px;font-size:13px;font-weight:500;color:var(--link);background:transparent;border:0;box-shadow:none}
+.hub-me #list .pj-footer button.link:hover {background:var(--selected)}
+.hub-me #list .pj-footer button.link:first-child {margin-left:-4px}
+.hub-me #list .pj-footer .go {margin-left:auto}
+.hub-software .software-layout:has(.shot-gallery) {grid-template-columns:minmax(0,1fr) clamp(280px,30vw,350px);gap:24px}
+.hub-software .software-frame.shot-gallery {min-width:0;border:0;padding:0;background:none;overflow:visible;aspect-ratio:auto;display:block}
+.shot-stage {position:relative;display:grid;place-items:center;touch-action:pan-y}
+.shot-gallery .shot-main {width:100%;background:var(--surface-soft);border-radius:14px;overflow:hidden;cursor:zoom-in}
+.shot-gallery .shot-main img {display:block;aspect-ratio:16/9;object-fit:contain;width:100%}
+.shot-gallery .shot-label,.shot-gallery .shot-expand,.shot-gallery button[data-slide] {position:absolute;display:grid;place-items:center;background:#10192cbc;color:white;border-radius:8px}
+.shot-gallery .shot-label {left:12px;bottom:12px;font-size:12px;padding:5px 9px}
+.shot-gallery .shot-expand {right:12px;bottom:12px;font-size:23px;width:34px;height:34px}
+.shot-gallery button[data-slide] {width:38px;height:38px;font-size:29px;border-radius:50%;left:12px;top:calc(50% - 19px);line-height:1}
+.shot-gallery button[data-slide="1"] {left:auto;right:12px}
+.shot-gallery button[data-slide]:hover {background:#10192cf5}
+.shot-strip button {width:16%;max-width:100px}
+.shot-strip output {margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+dialog.shot-modal,dialog.project-enlarge {margin:auto;border-radius:14px;background:#0c111e;color:white;width:min(96vw,1560px);max-width:96vw;max-height:95dvh}
+dialog.shot-modal::backdrop,dialog.project-enlarge::backdrop {background:#03060ac9}
+.shot-modal header {display:flex;align-items:center;gap:16px;padding:10px 18px;min-height:54px}
+.shot-modal header span {margin-right:auto}
+.shot-modal header button,.project-enlarge button {color:white;padding:4px 8px;white-space:nowrap}
+.shot-modal button[data-close],.project-enlarge button {font-size:24px}
+.shot-modal .shot-pan {width:100%;max-height:calc(94dvh - 65px);overflow:auto;cursor:zoom-in}
+.shot-modal .shot-pan img,.project-enlarge img {max-width:none;width:100%;height:auto;max-height:calc(94dvh - 65px);aspect-ratio:auto;object-fit:contain;border-radius:0}
+.shot-modal.zoomed .shot-pan img {width:200%;max-height:none;cursor:zoom-out}
+.shot-modal.zoomed .shot-stage {touch-action:auto}
+.project-enlarge button {display:block;margin-left:auto}
+@media(max-width:850px) {
+  .hub-software .software-layout:has(.shot-gallery) {grid-template-columns:minmax(0,1fr);gap:18px}
+  .hub-software .software-layout:has(.shot-gallery) .software-stack {grid-row:auto}
+  .hub-software .software-layout .shot-gallery {order:-1;grid-row:1}
+  .hub-me #list {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px) {
+  .project-scroll {padding:14px;scrollbar-gutter:auto}
+  .project-window .project-form>header,.project-window .project-form>footer {padding:11px 14px}
+  .project-window footer button {padding-inline:11px}
+  .hub-me #list .developer-project .ant-card-body {padding:14px}
+  .hub-me #list .developer-versions dd {gap:7px}
+  .hub-me #list .pj-footer {gap:6px 10px}
+  .hub-me #list .pj-footer .go {padding-inline:10px}
+  .hub-me #list .developer-project .developer-versions {padding-inline:10px}
+  .hub-me #list .pj-footer button.link {font-size:12px}
+  .pj-resources {font-size:12px}
+  .project-crop {grid-template-columns:92px 1fr}
+  .shot-strip,.project-film {gap:7px}
+}
+@media(pointer:coarse) {
+  .project-window button,.project-window footer button,.shot-gallery button,.hub-me #list .pj-footer .ant-btn {min-height:44px}
+  .shot-gallery button[data-slide] {width:44px;height:44px}
+  dialog.project-window .project-scroll :is(input,textarea) {font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.project-pin input:before {transition:none}}

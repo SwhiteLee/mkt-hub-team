@@ -1,0 +1,23 @@
+[Unit]
+Description=广大大正式应用的在职只读文件
+BindsTo=mkt-hub.service
+PartOf=mkt-hub.service
+After=mkt-hub.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -B /usr/local/lib/mkt-hub/gdd_employment.py --watch
+ExecStopPost=/usr/bin/python3 -B /usr/local/lib/mkt-hub/gdd_employment.py --withdraw
+Restart=on-failure
+RestartSec=5
+StateDirectory=mkt-hub/gdd-employment
+StateDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_CHOWN CAP_FOWNER
+
+[Install]
+WantedBy=mkt-hub.service

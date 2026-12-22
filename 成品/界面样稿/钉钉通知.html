@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbf8f2">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>钉钉通知 · 市场部工具箱</title>
+<style>
+:root{color-scheme:light;--paper:#fbf8f2;--wall:#f3eee4;--ink:#1f2430;--muted:#5f6573;--line:#e6dfd2;--edge:#cfc6b5;--green:#0a5e4b;--amber:#8a5200;--red:#ad2a1e;--focus:#2f7be0}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{max-width:1040px;margin:auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:750}
+.brand b{display:grid;place-items:center;width:30px;height:30px;background:#e5483a;color:white;border-radius:9px;transform:rotate(-6deg);font-size:15px}
+.hint,small,footer{color:var(--muted)}
+h1,h2,h3,p{margin:0}
+h1{font-size:28px;line-height:1.25;margin:28px 0 8px}
+h2{font-size:20px}h3{font-size:17px}
+nav{display:flex;gap:24px;border-bottom:1px solid var(--edge);margin:20px 0 24px}
+nav a{padding:10px 2px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--green);font-weight:700}
+nav a:hover,summary:hover{color:var(--green)}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px}
+.filters{display:grid;grid-template-columns:1fr 1.25fr 1fr 1fr auto;gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+button,input,select{font:inherit;color:var(--ink);border:1px solid var(--edge);background:white;border-radius:8px;min-height:40px;padding:6px 12px;min-width:0;max-width:100%}
+button,a,summary{touch-action:manipulation}
+button,summary{cursor:pointer}
+button:hover{background:var(--wall);border-color:var(--muted)}
+button:active{background:var(--line)}
+button:disabled{background:var(--wall);color:var(--muted);cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+::selection{background:#ffd9a8;color:var(--ink)}
+input{caret-color:var(--green)}
+.heading,.app,.actions,.event{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.heading{margin:24px 0 8px}
+.heading small,.date,.event time{font-variant-numeric:tabular-nums}
+.list{padding:0;overflow:hidden;margin-top:0}
+table{width:100%;border-collapse:collapse;text-align:left}
+th{font-size:13px;color:var(--muted);font-weight:600;background:#f8f5ef}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+td small{display:block;margin-top:2px}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:13px;white-space:nowrap;color:var(--muted);background:#f0efec}
+.good{color:var(--green);background:#e3f4ef}.warn{color:var(--amber);background:#fdf0d9}.bad{color:var(--red);background:#fbe6e3}
+.row-button{min-height:32px;padding:3px 8px;font-size:13px;color:var(--green)}
+.blank{text-align:center;padding:36px 16px}
+.blank button{margin-top:12px}
+.app,.event{padding:14px 0;border-bottom:1px solid var(--line)}
+.app:last-child,.event:last-child{border:0}
+.app small{display:block}.actions{justify-content:flex-end;flex-wrap:wrap}
+.event{align-items:baseline;flex-wrap:wrap}.event time{font-size:13px;color:var(--muted)}
+.rule{margin-top:8px}
+footer{font-size:13px;padding-top:24px;padding-bottom:48px}
+details{margin-top:12px}summary{width:fit-content;padding:4px 0}
+dialog{color:var(--ink);border:1px solid var(--edge);border-radius:12px;padding:24px;width:min(440px,calc(100vw - 32px));max-height:85vh;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(31 36 48 / .36)}
+dialog p{margin:12px 0 20px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:16px 0 24px}dd{margin:0}dt{color:var(--muted)}
+.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover,.primary:active{background:#084b3c}
+.danger{background:var(--red);color:white;border-color:var(--red)}.danger:hover,.danger:active{background:#8a2119}
+.skip{position:absolute;left:12px;top:-80px;background:white;padding:8px}.skip:focus{top:8px}
+[hidden]{display:none!important}
+@media(max-width:780px){.filters{grid-template-columns:1fr 1fr}.filters button{justify-self:start}th,td{padding:10px 8px}}
+@media(max-width:600px){main,header,footer{padding-left:16px;padding-right:16px}.panel{padding:14px}.list{padding:0}nav{margin-bottom:16px}.app{align-items:flex-start}.event{display:grid;gap:2px}
+table,tbody,tr,td{display:block}thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+tbody tr{padding:12px 16px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center}
+tbody tr:last-child{border:0}td{padding:0;border:0}.subject{grid-column:1;grid-row:1;font-weight:650}.origin{grid-column:1;grid-row:2;color:var(--muted);font-size:13px}.person{grid-column:1;grid-row:3;font-size:13px}.person::before{content:"收件人 · "}.date{grid-column:1;grid-row:4;color:var(--muted);font-size:13px}.outcome{grid-column:2;grid-row:1}.inspect{grid-column:2;grid-row:3 / 5;text-align:right}.row-button{min-height:40px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<header><div class="brand"><b aria-hidden="true">B</b>市场部工具箱</div><small>管理后台 · 永久管理员</small></header>
+<main id="main" tabindex="-1">
+<h1>钉钉通知</h1>
+<p class="hint">查看工作通知的发送情况，管理哪些应用可以发送。</p>
+<nav aria-label="通知管理"><a href="#records" id="recordLink">发送记录</a><a href="#access" id="accessLink">应用权限</a></nav>
+<section id="records" aria-label="发送记录">
+<form id="filters" class="panel filters">
+<label>来源应用<select name="source" id="source"><option value="">全部来源</option></select></label>
+<label>收件人<input id="recipient" name="recipient" type="search" autocomplete="off" placeholder="姓名或工作编号…"></label>
+<label>时间范围<select id="period" name="period"><option value="90">近 90 天</option><option value="7">近 7 天</option><option value="1">今天</option></select></label>
+<label>发送结果<select id="result" name="result"><option value="">全部结果</option></select></label>
+<button type="reset">重置筛选</button>
+</form>
+<div class="heading"><h2>发送明细</h2><small role="status" id="count"></small></div>
+<div class="panel list">
+<table id="ledger" aria-label="逐条发送明细"><thead><tr><th>时间</th><th>来源</th><th>收件人</th><th>脱敏标题</th><th>结果</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="empty" class="blank" hidden><p id="emptyText"></p><button id="recover" type="button"></button></div></div>
+</section>
+<section id="access" hidden aria-label="应用权限">
+<div class="heading"><h2>应用发送权限</h2><small>新应用默认关闭</small></div>
+<div class="panel" id="apps"></div>
+<div class="panel"><h3>发送上限</h3><p class="rule">滚动 10 分钟内，每个应用最多发 30 条；所有业务应用给同一人合计最多发 5 条。超出的请求直接拦截。</p><p class="hint">中枢自身的审批和告警单独记录，不占业务应用额度。</p></div>
+<div class="heading"><h2>权限操作记录</h2></div><div id="events" class="panel" aria-live="polite"></div>
+</section>
+</main>
+<footer><p>本地样稿 · 虚构数据 · 刷新后还原。审计记录保留 90 天，只存脱敏标题，不存消息正文。</p>
+<details id="demo"><summary>样稿演示选项</summary><button type="button" id="simulate">模拟明细加载失败</button></details></footer>
+<dialog aria-labelledby="dialogTitle" id="modal"><h2 id="dialogTitle"></h2><div id="dialogBody"></div><div class="actions"><button id="dismiss" autofocus>关闭</button><button id="confirm" hidden></button></div></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+function element(tag, text, className) {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  if (className) item.className = className;
+  return item;
+}
+const apps = [
+  {name:'竞品洞察', id:'workbench', state:'已开通'},
+  {name:'素材周报', id:'sample-weekly', state:'已暂停'},
+  {name:'活动排期', id:'sample-calendar', state:'未开通'}
+];
+const states = {
+  '已拦截':'warn', '钉钉已接收':'good', '失败':'bad', '处理中':'', '结果未知':'warn',
+  '已开通':'good', '已暂停':'warn', '未开通':''
+};
+const people = ['示例同事甲','示例同事乙','示例同事丙'];
+const system = '中枢系统通知';
+const now = new Date();
+function sampleTime(daysAgo, minute) {
+  const time = new Date(now);
+  time.setDate(time.getDate() - daysAgo);
+  time.setHours(0, minute, 0, 0);
+  if (time > now) {
+    const midnight = new Date(now).setHours(0,0,0,0);
+    return new Date(midnight + (now - midnight) * minute / 60);
+  }
+  return time;
+}
+const format = new Intl.DateTimeFormat('zh-CN', {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+const records = [
+  [0,54,0,0,'报告生成提醒','已拦截','所有业务应用给这位收件人的通知已达 10 分钟 5 条的上限，本次请求已拦截。'],
+  [0,48,0,1,'报告生成提醒','钉钉已接收','钉钉已接受请求，当前没有收件人已读信息。'],
+  [0,42,1,2,'本周素材更新','已拦截','申请发送时，素材周报的通知权限已暂停。'],
+  [0,39,0,2,'报告生成提醒','处理中','中枢已登记请求，等待发送结果。'],
+  [1,36,3,0,'发布审批提醒','钉钉已接收','钉钉已接受中枢审批提醒。'],
+  [1,32,0,1,'报告生成提醒','失败','钉钉返回收件人不可用，本次发送失败。'],
+  [2,24,0,2,'报告生成提醒','已拦截','竞品洞察在此前 10 分钟已发满 30 条，本次请求已拦截。'],
+  [8,18,0,1,'报告生成提醒','结果未知','未收到明确回执，无法确认是否送达，不会自动重发。'],
+  [12,12,2,0,'排期变更提醒','已拦截','活动排期尚未开通通知权限。']
+].map(([days,minute,app,person,title,result,reason]) => ({
+  time:sampleTime(days,minute),source:apps[app]?.name ?? system,person:people[person],
+  identity:'DEMO-00' + (person+1), title,result,reason
+})).sort((a,b) => b.time-a.time);
+const events = [{actor:'示例管理员',action:'暂停',name:'素材周报',time:sampleTime(1,50)}];
+for (const name of [...apps.map(app=>app.name),system]) $('source').add(new Option(name,name));
+for (const name of new Set(records.map(r=>r.result))) $('result').add(new Option(name,name));
+function badge(value){return element('span',value,'badge '+states[value]);}
+function showInfo(record){
+  const details=element('dl','');
+  for(const [label,value] of Object.entries({'时间':record.time.toLocaleString('zh-CN'),'来源':record.source,'收件人':record.person+' · '+record.identity,'脱敏标题':record.title,'结果':record.result,'原因':record.reason})){
+    details.append(element('dt',label),element('dd',value));
+  }
+  openDialog('发送详情',details);
+}
+function openDialog(title,body,action,callback){
+  $('dialogTitle').textContent=title;
+  $('dialogBody').replaceChildren(body);
+  $('dismiss').textContent=action?'取消':'关闭';
+  $('confirm').hidden=!action;
+  $('confirm').textContent=action||'';
+  $('confirm').className=action==='确认暂停'?'danger':'primary';
+  $('confirm').onclick=action?()=>{ $('modal').close(); callback(); }:null;
+  $('modal').showModal();
+}
+$('dismiss').onclick=()=>$('modal').close();
+let mode='ready';
+function renderRecords(){
+  const cutoff=new Date(now);
+  cutoff.setHours(0,0,0,0);
+  cutoff.setDate(cutoff.getDate()-Number($('period').value)+1);
+  const term=$('recipient').value.trim().toLowerCase();
+  const visible=records.filter(r=>(!$('source').value || r.source===$('source').value) &&
+    (!$('result').value || r.result===$('result').value) && r.time>=cutoff &&
+    (r.person+' '+r.identity).toLowerCase().includes(term));
+  const available=mode==='ready' && visible.length>0;
+  $('ledger').hidden=!available;
+  $('empty').hidden=available;
+  $('count').textContent=mode==='ready'?'共 '+visible.length+' 条':'';
+  $('rows').replaceChildren();
+  if(!available){
+    const error=mode==='error', loading=mode==='loading';
+    $('emptyText').textContent=loading?'正在加载发送明细…':error?'未能加载发送明细，请重试。':'没有符合这些条件的记录。';
+    $('emptyText').setAttribute('role','status');
+    $('recover').hidden=loading;
+    $('recover').textContent=error?'重新加载':'清除筛选';
+    return;
+  }
+  for(const record of visible){
+    const row=element('tr','');
+    const person=element('td',record.person,'person');
+    person.append(element('small',record.identity));
+    const status=element('td','','outcome');
+    status.append(badge(record.result));
+    const cell=element('td','','inspect');
+    const button=element('button','详情','row-button');
+    button.setAttribute('aria-label','查看'+record.person+'的'+record.title+'详情');
+    button.onclick=()=>showInfo(record);
+    cell.append(button);
+    row.append(element('td',format.format(record.time),'date'),element('td',record.source,'origin'),person,element('td',record.title,'subject'),status,cell);
+    $('rows').append(row);
+  }
+}
+function resetFilters(){
+  $('filters').reset();
+  renderRecords();
+}
+$('filters').oninput=renderRecords;
+$('filters').onreset=()=>queueMicrotask(renderRecords);
+$('filters').onsubmit=e=>e.preventDefault();
+$('recover').onclick=()=>{
+  if(mode==='ready'){resetFilters();$('source').focus();return;}
+  mode='loading';renderRecords();
+  setTimeout(()=>{mode='ready';renderRecords();$('source').focus();},400);
+};
+function renderAccess(){
+  $('apps').replaceChildren();
+  for(const app of apps){
+    const row=element('div','','app');
+    const title=element('div','');title.append(element('strong',app.name),element('small',app.id));
+    const actions=element('div','','actions');
+    const action=app.state==='已开通'?'暂停':app.state==='已暂停'?'恢复':'开通';
+    const button=element('button',action);button.id='change-'+app.id;
+    button.setAttribute('aria-label',action+app.name+'的通知权限');
+    button.onclick=()=>{
+      const message=action==='暂停'?'后续待发通知会被拦截，已经由钉钉接收的消息无法收回。':'此应用可在发送上限内申请工作通知。';
+      openDialog(action+'「'+app.name+'」的通知权限？',element('p',message),'确认'+action,()=>{
+        app.state=action==='暂停'?'已暂停':'已开通';
+        events.unshift({actor:'样稿管理员',action,name:app.name,time:new Date()});
+        renderAccess();
+        $('change-'+app.id).focus();
+      });
+    };
+    actions.append(badge(app.state),button);row.append(title,actions);$('apps').append(row);
+  }
+  $('events').replaceChildren();
+  for(const event of events){
+    const item=element('div','','event');
+    item.append(element('span',event.actor+' · '+event.action+'「'+event.name+'」'),element('time',format.format(event.time)));
+    $('events').append(item);
+  }
+}
+function route(){
+  const access=location.hash==='#access';
+  $('records').hidden=access;$('access').hidden=!access;
+  for(const [id,current] of [['recordLink',!access],['accessLink',access]]){
+    if(current) $(id).setAttribute('aria-current','page');
+    else $(id).removeAttribute('aria-current');
+  }
+}
+$('simulate').onclick=()=>{mode='error';location.hash='records';route();renderRecords();$('recover').focus();};
+window.addEventListener('hashchange',route);
+renderRecords();renderAccess();route();
+</script>
+</body>
+</html>

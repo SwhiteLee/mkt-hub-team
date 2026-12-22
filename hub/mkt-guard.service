@@ -1,0 +1,18 @@
+[Unit]
+Description=中枢应用门禁（同事应用不能主动连本机其他服务）
+# 要等网卡地址就绪（规则里要列本机地址）；应用通过 mkt-app-.service.d/10-guard.conf 排在它后面
+Wants=network-online.target
+After=network-online.target
+Before=mkt-hub.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# 卡住最多 90 秒就算失败（应用对它是 Wants，失败也照常启动）
+TimeoutStartSec=90
+ExecStart=/usr/bin/python3 /usr/local/lib/mkt-hub/guard.py
+ExecReload=/usr/bin/python3 /usr/local/lib/mkt-hub/guard.py
+ExecStop=/usr/bin/python3 /usr/local/lib/mkt-hub/guard.py --remove
+
+[Install]
+WantedBy=multi-user.target

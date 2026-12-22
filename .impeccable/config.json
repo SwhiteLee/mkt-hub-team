@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "portal/**/*.html"
+        ],
+        "createdAt": "2026-11-10T10:07:23.451Z",
+        "reason": "user confirmed: 管理页与现有主页「前台晨光」保持一致（PRODUCT.md Brand Commitments）"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "hub/**/*.html"
+        ],
+        "createdAt": "2026-11-10T10:46:19.353Z",
+        "reason": "user confirmed: 中枢页面与现有主页「前台晨光」保持一致（PRODUCT.md Brand Commitments）"
+      }
+    ]
+  }
+}

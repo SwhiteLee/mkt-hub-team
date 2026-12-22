@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理 · 博乐市场部</title>
+<style>
+/* 管理页：沿用主页「前台晨光」（暖白纸面、深色描边、品类色），但这是干活的页面，所以更安静：
+   描边变细、投影变浅、颜色只用在按钮和状态上。 */
+:root{
+ --paper:#fbf8f2; --wall:#f3eee4; --card:#fff; --ink:#1f2430; --muted:#5f6573; --line:#e6dfd2; --line-strong:#cfc6b5;
+ --go:#0d7d64; --go-ink:#0a5e4b; --go-soft:#e3f4ef;
+ --warn:#8a5200; --warn-soft:#fdf0d9;
+ --stop:#ad2a1e; --stop-soft:#fbe6e3;
+ --focus:#2f7be0;
+ --r:12px;
+}
+*{box-sizing:border-box}
+html{scrollbar-color:var(--line-strong) var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-wrap:anywhere}
+::selection{background:#ffd9a8;color:var(--ink)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+a{color:inherit;text-underline-offset:3px}
+.num{font-variant-numeric:tabular-nums}
+
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.logo b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#e5483a;color:#fff;font-size:15px;transform:rotate(-6deg)}
+.logo span{color:var(--muted);font-weight:600}
+.top nav{display:flex;gap:18px;font-size:14px;color:var(--muted)}
+
+.sample{margin:8px 0 22px;padding:10px 14px;border:1px dashed var(--line-strong);border-radius:10px;background:var(--wall);font-size:13px;color:var(--muted)}
+
+h1{font-size:28px;line-height:1.25;margin:18px 0 4px;font-weight:800}
+.lede{margin:0 0 28px;color:var(--muted)}
+
+section{margin-top:36px}
+h2{display:flex;align-items:baseline;gap:10px;font-size:19px;margin:0 0 12px}
+h2 .count{font-size:14px;font-weight:700;color:var(--muted)}
+.hint{margin:-6px 0 14px;font-size:13px;color:var(--muted)}
+
+.panel{background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r);box-shadow:0 2px 0 var(--ink),0 6px 18px rgba(31,36,48,.06);overflow:hidden}
+
+/* 一行一个应用 */
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row h3{margin:0;font-size:16px;line-height:1.35}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:3px;font-size:13px;color:var(--muted)}
+.desc{margin:6px 0 0;font-size:14px;max-width:62ch}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:9px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:700 14px/1 inherit;cursor:pointer;text-decoration:none;transition:background .15s,transform .15s,box-shadow .15s;white-space:nowrap}
+.btn:hover{background:var(--wall)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:16px;height:16px;flex:none}
+.btn.go{background:var(--go);border-color:var(--go-ink);color:#fff;box-shadow:0 2px 0 var(--go-ink)}
+.btn.go:hover{background:#0a6e58}
+.btn.quiet{border-color:var(--line-strong);color:var(--muted)}
+.btn.quiet:hover{color:var(--ink);border-color:var(--ink)}
+.btn.stop{border-color:var(--stop);color:var(--stop)}
+.btn.stop:hover{background:var(--stop-soft)}
+.btn.stop.sure{background:var(--stop);color:#fff}
+.btn[disabled]{opacity:.55;cursor:wait}
+
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag.ok{background:var(--go-soft);color:var(--go-ink)}
+.tag.bad{background:var(--stop-soft);color:var(--stop)}
+.tag.idle{background:var(--warn-soft);color:var(--warn)}
+
+/* 退回：在这一行里直接写原因，不弹窗 */
+.reason{grid-column:1/-1;display:none;gap:8px;align-items:center;flex-wrap:wrap}
+.row.asking .reason{display:flex}
+.reason input{flex:1 1 260px;height:36px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:9px;font:inherit;background:var(--paper);color:var(--ink)}
+.reason input:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(47,123,224,.25)}
+.reason input::placeholder{color:#686d79}
+
+.empty{padding:26px 18px;color:var(--muted);font-size:14px}
+.empty strong{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+
+.group{padding:9px 18px;background:var(--wall);font-size:13px;font-weight:700;color:var(--muted);border-top:1px solid var(--line)}
+.group:first-child{border-top:0}
+
+/* 服务器用量 */
+.usage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.meter{padding:16px 18px;border-left:1px solid var(--line)}
+.meter:first-child{border-left:0}
+.meter .label{font-size:13px;color:var(--muted);font-weight:700}
+.meter .val{font-size:20px;font-weight:800;margin:2px 0 8px}
+.meter .val small{font-size:13px;font-weight:600;color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--wall);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--go)}
+.meter.high .bar i{background:var(--stop)}
+.meter.high .val{color:var(--stop)}
+.meter .note{margin-top:6px;font-size:12px;color:var(--muted)}
+
+/* 同事 */
+.person{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
+.person:first-child{border-top:0}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:700;user-select:none}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.track{width:44px;height:26px;border-radius:99px;background:var(--line-strong);position:relative;transition:background .2s}
+.track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.switch input:checked + .track{background:var(--go)}
+.switch input:checked + .track::after{transform:translateX(18px)}
+.switch input:focus-visible + .track{outline:3px solid var(--focus);outline-offset:2px}
+.switch .state{min-width:4.5em;color:var(--muted)}
+.switch input:checked ~ .state{color:var(--go-ink)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(31,36,48,.25);transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.leaving{animation:leave .3s ease forwards}
+@keyframes leave{to{opacity:0;transform:translateX(16px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+@media (max-width:640px){
+ .row,.person{grid-template-columns:minmax(0,1fr)}
+ .actions{justify-content:flex-start}
+ .meter{border-left:0;border-top:1px solid var(--line)}
+ .meter:first-child{border-top:0}
+ .top nav{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+ <symbol id="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+</svg>
+
+<div class="wrap">
+ <header class="top">
+  <span class="logo"><b>B</b>博乐市场部 <span>· 管理</span></span>
+  <nav><a href="#">回到主页</a><a href="#">退出</a></nav>
+ </header>
+
+ <p class="sample">这是样稿：同事和“等你上架”里的应用都是示例，按钮可以点，但不会真的改动任何东西。服务器用量是 11 月 10 日的真实数字。</p>
+
+ <h1>今天有 2 个应用等你看</h1>
+ <p class="lede">同事发布后会先出现在这里。你点开看一眼，没问题就上架，主页马上出现。</p>
+
+ <section aria-labelledby="s-wait">
+  <h2 id="s-wait">等你上架 <span class="count num" id="wait-count">2 个</span></h2>
+  <div class="panel" id="wait">
+   <div class="row" data-name="周报素材看板" data-group="同事的工具">
+    <div>
+     <h3>周报素材看板</h3>
+     <div class="meta"><span>小王（示例）</span><span class="num">今天 14:20 发布</span></div>
+     <p class="desc">把每周投放素材按品类排好，点开就能播，方便周会一起看。</p>
+    </div>
+    <div class="actions">
+     <a class="btn quiet" href="#" title="在新窗口打开内测版"><svg><use href="#i-open"/></svg>先看看</a>
+     <button class="btn quiet" data-act="ask"><svg><use href="#i-back"/></svg>退回</button>
+     <button class="btn go" data-act="up"><svg><use href="#i-up"/></svg>上架</button>
+    </div>
+    <div class="reason">
+     <input type="text" placeholder="告诉他哪里要改，比如：标题写错了；他的 AI 会收到这句话" aria-label="退回原因">
+     <button class="btn quiet" data-act="cancel">算了</button>
+     <button class="btn" data-act="back">退回给他</button>
+    </div>
+   </div>
+   <div class="row" data-name="Slots 关卡计算器" data-group="同事的工具">
+    <div>
+     <h3>Slots 关卡计算器</h3>
+     <div class="meta"><span>小李（示例）</span><span class="num">昨天 18:05 发布</span></div>
+     <p class="desc">输入关卡参数，算出大概的回报率和难度，给策划快速试数。</p>
+    </div>
+    <div class="actions">
+     <a class="btn quiet" href="#" title="在新窗口打开内测版"><svg><use href="#i-open"/></svg>先看看</a>
+     <button class="btn quiet" data-act="ask"><svg><use href="#i-back"/></svg>退回</button>
+     <button class="btn go" data-act="up"><svg><use href="#i-up"/></svg>上架</button>
+    </div>
+    <div class="reason">
+     <input type="text" placeholder="告诉他哪里要改，比如：标题写错了；他的 AI 会收到这句话" aria-label="退回原因">
+     <button class="btn quiet" data-act="cancel">算了</button>
+     <button class="btn" data-act="back">退回给他</button>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section aria-labelledby="s-live">
+  <h2 id="s-live">主页上的应用 <span class="count num" id="live-count">3 个</span></h2>
+  <p class="hint">下架后主页上就看不到了，但应用和数据都还在，随时可以重新上架。</p>
+  <div class="panel" id="live">
+   <div class="group">竞品分析</div>
+   <div class="row">
+    <div>
+     <h3>竞品洞察工作台</h3>
+     <div class="meta"><span class="tag ok">正常</span><span>你</span><span class="num">今天 23 人次打开</span></div>
+    </div>
+    <div class="actions"><button class="btn stop" data-act="down"><svg><use href="#i-down"/></svg>下架</button></div>
+   </div>
+   <div class="row">
+    <div>
+     <h3>竞品素材报告</h3>
+     <div class="meta"><span class="tag ok">正常</span><span>你</span><span class="num">今天 9 人次打开</span></div>
+    </div>
+    <div class="actions"><button class="btn stop" data-act="down"><svg><use href="#i-down"/></svg>下架</button></div>
+   </div>
+   <div class="group">软件</div>
+   <div class="row">
+    <div>
+     <h3>软件下载</h3>
+     <div class="meta"><span class="tag ok">正常</span><span>你</span><span class="num">今天 4 人次打开</span></div>
+    </div>
+    <div class="actions"><button class="btn stop" data-act="down"><svg><use href="#i-down"/></svg>下架</button></div>
+   </div>
+   <div class="group" id="grp-new" hidden>同事的工具</div>
+  </div>
+ </section>
+
+ <section aria-labelledby="s-server">
+  <h2 id="s-server">服务器</h2>
+  <p class="hint">快满时数字会变红，那时候告诉 AI “服务器要扩容”就行。</p>
+  <div class="panel usage">
+   <div class="meter">
+    <div class="label">内存</div>
+    <div class="val num">1.2 GB <small>/ 7.2 GB</small></div>
+    <div class="bar"><i style="width:17%"></i></div>
+   </div>
+   <div class="meter">
+    <div class="label">系统盘</div>
+    <div class="val num">19 GB <small>/ 296 GB</small></div>
+    <div class="bar"><i style="width:7%"></i></div>
+   </div>
+   <div class="meter">
+    <div class="label">资料盘</div>
+    <div class="val num">4.2 GB <small>/ 1 TB</small></div>
+    <div class="bar"><i style="width:1%"></i></div>
+   </div>
+   <div class="meter">
+    <div class="label">每日备份</div>
+    <div class="val">正常</div>
+    <div class="note num">最近一次：今天 17:48 · 共 2 份</div>
+   </div>
+  </div>
+ </section>
+
+ <section aria-labelledby="s-people">
+  <h2 id="s-people">同事</h2>
+  <p class="hint">打开“可以发布”，他的 AI 才能把东西发到内测区。关掉后已发布的东西不受影响。</p>
+  <div class="panel">
+   <div class="person">
+    <div><h3 style="margin:0;font-size:16px">小王（示例）</h3><div class="meta"><span>1 个应用</span><span class="num">用了 0.3 GB</span></div></div>
+    <label class="switch"><input type="checkbox" checked><span class="track"></span><span class="state">可以发布</span></label>
+   </div>
+   <div class="person">
+    <div><h3 style="margin:0;font-size:16px">小李（示例）</h3><div class="meta"><span>1 个应用</span><span class="num">用了 0.1 GB</span></div></div>
+    <label class="switch"><input type="checkbox" checked><span class="track"></span><span class="state">可以发布</span></label>
+   </div>
+   <div class="person">
+    <div><h3 style="margin:0;font-size:16px">小张（示例）</h3><div class="meta"><span>还没发布过</span></div></div>
+    <label class="switch"><input type="checkbox"><span class="track"></span><span class="state">不能发布</span></label>
+   </div>
+  </div>
+ </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// 样稿里的交互：只改页面，不连服务器。
+const toast=document.getElementById('toast');let tt;
+function say(t){toast.textContent=t;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),2600)}
+function counts(){
+  const w=document.querySelectorAll('#wait .row').length, l=document.querySelectorAll('#live .row').length;
+  document.getElementById('wait-count').textContent=w+' 个';document.getElementById('live-count').textContent=l+' 个';
+  document.querySelector('h1').textContent=w?`今天有 ${w} 个应用等你看`:'都看完了';
+  if(!w&&!document.querySelector('#wait .empty'))document.getElementById('wait').innerHTML='<div class="empty"><strong>没有等你上架的应用</strong>同事发布新东西时，会先出现在这里。</div>';
+}
+function leave(row,done){row.classList.add('leaving');row.addEventListener('animationend',done,{once:true});if(matchMedia('(prefers-reduced-motion:reduce)').matches)done()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const row=b.closest('.row');const act=b.dataset.act;
+  if(act==='ask'){row.classList.add('asking');row.querySelector('.reason input').focus()}
+  if(act==='cancel'){row.classList.remove('asking')}
+  if(act==='back'){const r=row.querySelector('.reason input').value.trim();
+    if(!r){row.querySelector('.reason input').focus();say('写一句哪里要改，他才知道怎么改');return}
+    const n=row.dataset.name;leave(row,()=>{row.remove();counts();say(`已退回「${n}」，他的 AI 会收到你的话`)})}
+  if(act==='up'){b.disabled=true;b.lastChild.textContent='上架中…';const n=row.dataset.name;
+    setTimeout(()=>leave(row,()=>{
+      const live=document.getElementById('live'),g=document.getElementById('grp-new');g.hidden=false;
+      const nr=document.createElement('div');nr.className='row';
+      nr.innerHTML=`<div><h3>${n}</h3><div class="meta"><span class="tag ok">正常</span><span>${row.querySelector('.meta span').textContent}</span><span>刚上架</span></div></div><div class="actions"><button class="btn stop" data-act="down"><svg><use href="#i-down"/></svg>下架</button></div>`;
+      live.appendChild(nr);row.remove();counts();say(`「${n}」已上架，主页已更新`)}),500)}
+  if(act==='down'){
+    if(!b.classList.contains('sure')){b.classList.add('sure');b.lastChild.textContent='确定下架？';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.lastChild.textContent='下架'}},4000);return}
+    const n=row.querySelector('h3').textContent;leave(row,()=>{row.remove();counts();say(`「${n}」已下架，主页上看不到了，数据还在`)})}
+});
+document.querySelectorAll('.switch input').forEach(i=>i.addEventListener('change',()=>{
+  i.parentElement.querySelector('.state').textContent=i.checked?'可以发布':'不能发布';
+  const who=i.closest('.person').querySelector('h3').textContent;say(i.checked?`${who}现在可以发布了`:`${who}暂时不能发布新东西`)}));
+</script>
+</body>
+</html>

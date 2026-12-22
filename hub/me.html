@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的发布 · 博乐市场中枢</title>
+<style data-hub-page-style>
+:root{--paper:#fbf8f2;--wall:#f3eee4;--card:#fff;--ink:#1f2430;--muted:#5f6573;--line:#e6dfd2;--line-strong:#cfc6b5;
+ --go:#0d7d64;--go-ink:#0a5e4b;--go-soft:#e3f4ef;--warn:#8a5200;--warn-soft:#fdf0d9;--stop:#ad2a1e;--stop-soft:#fbe6e3;--focus:#2f7be0}
+*{box-sizing:border-box}
+html{scrollbar-color:var(--line-strong) var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-wrap:anywhere}
+::selection{background:#ffd9a8}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+a{color:inherit;text-underline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;text-decoration:none}
+.logo b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#e5483a;color:#fff;font-size:15px;transform:rotate(-6deg)}
+.logo span{color:var(--muted);font-weight:600}
+.top nav{display:flex;gap:18px;font-size:14px;color:var(--muted)}
+h1{font-size:30px;line-height:1.25;margin:20px 0 4px}
+.lede{margin:0 0 26px;color:var(--muted)}
+.panel{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;box-shadow:0 2px 0 var(--ink),0 6px 18px rgba(31,36,48,.06);overflow:hidden}
+.row{padding:16px 18px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row h3{margin:0;font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:13px;color:var(--muted)}
+.resource-help{margin-top:8px;font-size:13px;color:var(--muted)}
+.resource-help summary{cursor:pointer}
+.resource-help p{margin:4px 0}
+.desc{margin:6px 0 0;font-size:14px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag.ok{background:var(--go-soft);color:var(--go-ink)}
+.tag.wait{background:var(--warn-soft);color:var(--warn)}
+.tag.bad{background:var(--stop-soft);color:var(--stop)}
+.tag.idle{background:var(--wall);color:var(--muted)}
+.reason{margin-top:8px;padding:10px 12px;background:var(--stop-soft);border-radius:9px;font-size:14px;color:var(--ink)}
+.reason b{color:var(--stop)}
+.empty{padding:26px 18px;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.empty a{color:var(--ink);font-weight:700}
+.submit{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;padding:10px 12px;background:var(--wall);border-radius:10px;font-size:14px;color:var(--muted)}
+.keycard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;margin:0 0 30px;padding:18px 20px;background:var(--card);border:1.5px dashed var(--ink);border-radius:14px}
+.keycard h2{font-size:18px;margin:0 0 2px}.keycard p{margin:0;color:var(--muted);font-size:14px}
+.btn{height:40px;padding:0 16px;border-radius:10px;border:1.5px solid var(--go-ink);background:var(--go);color:#fff;font:800 14px/1 inherit;cursor:pointer;box-shadow:0 2px 0 var(--go-ink)}
+.btn:hover{background:#0a6e58}.btn[disabled]{opacity:.6;cursor:wait}
+.btn.quiet{background:var(--card);color:var(--ink);border-color:var(--line-strong);box-shadow:none;height:32px;font-weight:700}
+.keybox{grid-column:1/-1;padding:12px 14px;background:var(--wall);border-radius:10px;font-size:14px}
+.keybox p{margin:0 0 8px;color:var(--ink)}
+.keybox code{display:block;white-space:pre-wrap;word-break:break-all;font:13px/1.5 Consolas,monospace;background:var(--card);padding:8px 10px;border-radius:8px;margin-bottom:8px}
+.mode-dialog{width:min(420px,calc(100% - 32px));padding:20px;color:var(--ink);background:var(--card);border:1.5px solid var(--line-strong);border-radius:12px;overscroll-behavior:contain}
+.mode-dialog::backdrop{background:rgba(31,36,48,.4)}
+.mode-dialog h2{margin:0;font-size:20px}.mode-dialog p{margin:8px 0 16px;color:var(--muted)}
+.mode-dialog footer{display:flex;gap:10px;justify-content:flex-end}.mode-dialog .btn{height:42px}
+.mode-dialog .error{color:var(--stop)}.mode-dialog .error:empty{display:none}
+
+.group-dialog{width:min(480px,calc(100% - 28px));max-height:90dvh;overflow:auto}
+.group-dialog header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.group-dialog h2{overflow-wrap:anywhere}.group-dialog header p{margin:2px 0 16px}
+.group-dialog label{display:block;font-weight:700}.group-dialog select{width:100%;min-width:0;margin:5px 0 8px;padding:9px;color:var(--ink);background:var(--card);border:1px solid var(--line-strong);border-radius:8px;font:inherit}
+.group-actions{display:flex;flex-wrap:wrap;gap:8px}.group-dialog .btn{font-family:inherit;font-size:14px;min-height:40px;height:auto}
+.group-dialog .btn:disabled{cursor:default}.group-dialog p{font-size:14px;margin:8px 0}
+.group-dialog .group-send{margin-top:16px}.group-dialog .receipt{padding:8px 10px;border-radius:8px;background:var(--wall);color:var(--ink)}
+.group-dialog .receipt:empty{display:none}.group-dialog .receipt[data-tone="good"]{background:var(--go-soft);color:var(--go-ink)}
+.group-dialog .receipt[data-tone="warn"]{background:var(--warn-soft);color:var(--warn)}
+.group-dialog .receipt[data-tone="bad"]{background:var(--stop-soft);color:var(--stop)}
+.group-command{margin:12px 0;background:var(--wall);padding:10px 12px;border-radius:8px}
+.group-command code{display:block;user-select:all;overflow-wrap:anywhere;margin:5px 0}
+h2.sec{font-size:18px;margin:0 0 10px}
+@media (max-width:560px){.keycard{grid-template-columns:minmax(0,1fr)}}
+</style>
+{{HUB_ASSETS}}
+</head>
+<body class="hub-portal hub-interior hub-me" data-hub-page="me">
+{{HUB_HEADER}}
+<main class="hub-page-inner" id="main">
+
+ <div class="page-head">
+  <div><h1>我的发布</h1><p id="title" role="status">正在读取…</p></div>
+  <a class="page-action" id="publish-guide" href="{{MAIN_ORIGIN}}/hub/guide">
+   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>发布说明
+  </a>
+ </div>
+ <div class="keycard" id="keycard" hidden>
+  <div><h2>发布钥匙</h2><p id="keyhint" role="status">首次发布前，请领取钥匙并按说明在本机配置。</p></div>
+  <button class="btn" type="button" id="getkey">领取发布钥匙</button>
+  <div class="keybox" id="keybox" hidden></div>
+ </div>
+ <div id="project-tabs" role="group" aria-label="项目类型"></div>
+ <div class="panel" id="list" aria-label="发布项目"></div>
+</main>
+<dialog data-hub-page-sidecar class="mode-dialog" id="personal-dialog" aria-labelledby="personal-title" aria-describedby="personal-description">
+ <h2 id="personal-title">个人使用</h2><p id="personal-description"></p>
+ <p class="error" id="personal-error" role="alert"></p>
+ <footer><button class="btn quiet" id="personal-cancel" type="button" autofocus>取消</button><button class="btn" id="personal-save" type="button">保存</button></footer>
+</dialog>
+<dialog data-hub-page-sidecar id="group-dialog" class="mode-dialog group-dialog" aria-labelledby="group-title">
+ <header><div><h2 id="group-title">群通知</h2><p>发送身份 · 市场小邮差</p></div><button class="btn quiet" type="button" id="group-close" autofocus>关闭</button></header>
+ <label for="group-choice">我给这个应用添加的群</label>
+ <div id="group-choice"></div>
+ <div class="group-actions"><button class="btn" type="button" id="group-picker" hidden disabled>选择钉钉群</button><button class="btn quiet" type="button" id="group-add" disabled>添加接收群</button><button class="btn quiet" type="button" id="group-refresh">重新获取</button></div>
+ <p id="group-status" role="status"></p>
+ <div class="group-command" id="group-bind" hidden>
+  <p>到目标钉钉群，@市场小邮差 并发送下面的口令。发完回到这里点「重新获取」。</p>
+  <code id="group-command"></code><p id="group-expiry"></p>
+  <button class="btn quiet" type="button" id="group-copy">复制口令</button>
+ </div>
+ <p id="group-default"></p>
+ <div class="group-actions group-send"><button class="btn" type="button" id="group-test" disabled>发送测试消息</button><button class="btn quiet" type="button" id="group-save" disabled>设为默认通知群</button></div>
+ <p id="group-receipt" class="receipt" role="status" tabindex="-1"></p>
+ <button class="btn quiet" type="button" id="group-reviewed" hidden>我已核对群消息</button>
+ <div id="group-finish" hidden>
+  <p>结束本次核对后，下一次点击「发送测试消息」会向这个群发一条新消息。</p>
+  <div class="group-actions"><button class="btn quiet" type="button" id="group-continue">继续核对</button><button class="btn quiet" type="button" id="group-end">结束本次核对</button></div>
+ </div>
+</dialog>
+</body>
+</html>

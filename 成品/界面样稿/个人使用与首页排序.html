@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的发布与公司首页 · 样稿</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbf8f2;color:#1f2430;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:880px;margin:auto;padding:24px}nav,footer,.filters{display:flex;gap:12px;align-items:center;flex-wrap:wrap}nav{border-bottom:1px solid #dcd5c9;padding-bottom:16px}button{font:inherit;padding:7px 14px;min-height:42px;border:1px solid #cfc6b5;color:inherit;background:white;border-radius:8px;cursor:pointer}button:focus-visible{outline:3px solid #2f7be0;outline-offset:2px}button[aria-pressed=true],button.primary{background:#0a5e4b;color:white;border-color:#0a5e4b}article{background:white;border:1px solid #ded8cb;border-radius:12px;padding:16px 20px;margin-top:12px}h1{margin:26px 0 12px;font-size:28px}h2{margin:0;font-size:20px}p{margin:5px 0 12px;color:#525965}small{color:#525965}footer{margin-top:14px}dialog{border:1px solid #cfc6b5;border-radius:12px;width:min(420px,94%)}dialog::backdrop{background:#2226}[hidden]{display:none!important}
+</style>
+<main><nav aria-label="页面"><button id="mineLink" aria-pressed="true">我的发布</button><button id="homeLink" aria-pressed="false">公司首页</button></nav>
+<section id="mine"><h1>我的发布</h1><article><h2>个人周报</h2><p id="state" role="status">内测草稿</p><footer><button id="preview">打开应用</button><button id="private" class="primary">设为个人使用</button></footer></article></section>
+<section id="home" hidden><h1>公司首页</h1><p>按最近 7 天打开次数排序</p><div id="filters" class="filters" aria-label="应用分类"></div><div id="cards"></div></section>
+<dialog id="settings" aria-labelledby="settingsTitle"><h2 id="settingsTitle">个人使用</h2><p>不展示在公司首页。</p><footer><button id="cancel">取消</button><button id="save" class="primary">保存</button></footer></dialog>
+<dialog id="app" aria-labelledby="appTitle"><h2 id="appTitle">个人周报</h2><p>样稿应用预览</p><button id="closeApp">关闭</button></dialog>
+</main><script>
+const byId = id => document.getElementById(id);
+const examples = [
+  {name:'素材检索', category:'素材工具', opens:18},
+  {name:'周报汇总', category:'团队工具', opens:35},
+  {name:'图片整理', category:'素材工具', opens:5}
+];
+function render(category) {
+  const cards = byId('cards');
+  cards.replaceChildren();
+  for (const app of examples.filter(a => category==='全部' || a.category===category).sort((a,b) => b.opens-a.opens)) {
+    const card=document.createElement('article'), title=document.createElement('h2'), detail=document.createElement('small');
+    title.textContent=app.name;
+    detail.textContent=app.category;
+    card.append(title,detail);
+    cards.append(card);
+  }
+  for(const button of byId('filters').children) button.setAttribute('aria-pressed',String(button.textContent===category));
+}
+for(const category of ['全部','素材工具','团队工具']) {
+  const button=document.createElement('button');
+  button.textContent=category;button.onclick=()=>render(category);byId('filters').append(button);
+}
+render('全部');
+function showHome(home) {
+  byId('home').hidden=!home;byId('mine').hidden=home;
+  byId('homeLink').setAttribute('aria-pressed',String(home));byId('mineLink').setAttribute('aria-pressed',String(!home));
+}
+byId('mineLink').onclick=()=>showHome(false);
+byId('homeLink').onclick=()=>showHome(true);
+byId('private').onclick=()=>byId('settings').showModal();
+byId('cancel').onclick=()=>byId('settings').close();
+byId('save').onclick=()=>{byId('settings').close();byId('private').hidden=true;byId('state').textContent='个人使用 · 不展示在公司首页';byId('preview').focus();};
+byId('preview').onclick=()=>byId('app').showModal();
+byId('closeApp').onclick=()=>byId('app').close();
+</script></html>
